@@ -1,3 +1,4 @@
+import { useLang } from '../i18n/LanguageContext'
 import { getCatalogUpdates } from '../data/catalogUpdates'
 import './CatalogUpdates.css'
 
@@ -19,6 +20,7 @@ function formatIsoDate(iso) {
 }
 
 function CatalogUpdates() {
+  const { t } = useLang()
   const result = getCatalogUpdates()
   const generatedAtDisplay = result.generatedAt ? formatIsoDate(result.generatedAt) : null
 
@@ -26,32 +28,25 @@ function CatalogUpdates() {
     <section className="section catalog-updates" id="updates-model">
       <div className="container">
         <div className="section-head">
-          <p className="section-kicker">تحديثات الأسعار</p>
-          <h2 className="section-title">تغييرات الأسعار المُتحقَّقة</h2>
-          <p className="section-sub">
-            مقارنة مباشرة بين سعر قائمة الكتالوج المُصدَرة (الإصدار الأقدم) والسعر الحالي من
-            آخر مزامنة مع ملف المعرض — تُعرض هنا التغييرات الحقيقية فقط.
-          </p>
+          <p className="section-kicker">{t('nav.updates')}</p>
+          <h2 className="section-title">{t('prices.title')}</h2>
+          <p className="section-sub">{t('prices.sub')}</p>
         </div>
 
         <div className="upd-panel">
           <div className="upd-meta">
             <p className="upd-count" aria-live="polite">
               {result.changedCount === 0
-                ? 'لا توجد تغييرات أسعار مُتحقَّقة حاليًا — الأسعار الحالية مطابقة لقائمة الكتالوج.'
-                : `${result.changedCount} موديل تغيّر سعره من إجمالي ${result.checkedCount} موديل قابلين للمقارنة`}
+                ? t('prices.countNone')
+                : t('prices.countChanged', { changed: result.changedCount, checked: result.checkedCount })}
             </p>
             {generatedAtDisplay && (
               <p className="upd-timestamp">
-                بيانات الأسعار الحالية مُولَّدة من ملف المعرض بتاريخ:{' '}
+                {t('prices.timestamp')}
                 <span dir="ltr">{generatedAtDisplay}</span>
               </p>
             )}
-            <p className="upd-note">
-              لا يوجد في مصادر البيانات سجل تواريخ لإضافة الموديلات أو لتوقيت تغيّر الأسعار —
-              لهذا لا تُعرض تواريخ تغيير، ولا تُقدَّم موديلات كـ«جديدة» بلا سجل موثوق. موديلات
-              الأسعار المعلَّمة بـ * (قيد المراجعة مع المصدر) مستبعدة من هذه المقارنة.
-            </p>
+            <p className="upd-note">{t('prices.note')}</p>
           </div>
 
           {result.changedCount > 0 && (
@@ -64,13 +59,13 @@ function CatalogUpdates() {
                   </div>
                   <div className="upd-prices">
                     <span className="upd-old">
-                      كان: <b>{change.oldDisplay}</b> ج.م
+                      {t('prices.oldPrice', { price: change.oldDisplay, currency: t('common.currency') })}
                     </span>
                     <span className={`upd-arrow ${change.direction === 'up' ? 'is-up' : 'is-down'}`} aria-hidden="true">
                       {change.direction === 'up' ? '▲' : '▼'}
                     </span>
                     <span className="upd-new">
-                      أصبح: <b>{change.newDisplay}</b> ج.م
+                      {t('prices.newPrice', { price: change.newDisplay, currency: t('common.currency') })}
                     </span>
                   </div>
                 </li>
@@ -78,11 +73,7 @@ function CatalogUpdates() {
             </ul>
           )}
 
-          <p className="upd-disclaimer">
-            السعر النهائي يُعتمد من المعرض عند التأكيد. القديم من قائمة الكتالوج المُصدَرة
-            (إصدار أقدم)، والحالي من آخر مزامنة مع ملف المعرض — كلاهما يُعرض كما ورد بلا أي
-            تعديل أو تقدير.
-          </p>
+          <p className="upd-disclaimer">{t('prices.disclaimer')}</p>
         </div>
       </div>
     </section>

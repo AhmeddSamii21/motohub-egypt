@@ -26,6 +26,7 @@ import {
   AVAILABILITY_OPTIONS,
   SORT_OPTIONS,
 } from '../data/catalogDiscovery.js'
+import { useLang } from '../i18n/LanguageContext'
 import ModelCompare from './ModelCompare'
 import Brands from './Brands'
 import './Catalog.css'
@@ -58,7 +59,43 @@ const CC_BANDS = [
   { id: 'big', label: 'أكبر من 200cc', min: 200, max: null },
 ]
 
+// مفاتيح الترجمة للنصوص المعروضة فقط — القيم/المعرفات المستخدمة في الفلاتر تبقى كما هي.
+const CC_BAND_LABEL_KEYS = {
+  '': 'catalog.ccAll',
+  small: 'catalog.ccSmall',
+  mid: 'catalog.ccMid',
+  big: 'catalog.ccBig',
+}
+const TYPE_LABEL_KEYS = {
+  'سكوتر': 'catalog.typeScooter',
+  'موتوسيكل': 'catalog.typeMotorcycle',
+  'بيتش باجي': 'catalog.typeBeachBuggy',
+  'جولف كار': 'catalog.typeGolfCart',
+}
+const AVAILABILITY_OPTION_KEYS = {
+  all: 'catalog.availabilityAll',
+  'in-stock': 'catalog.availabilityInStock',
+  'no-stock': 'catalog.availabilityNoStock',
+}
+const SORT_LABEL_KEYS = {
+  default: 'catalog.sortDefault',
+  'price-asc': 'catalog.sortPriceAsc',
+  'price-desc': 'catalog.sortPriceDesc',
+  'cc-asc': 'catalog.sortCcAsc',
+  'speed-desc': 'catalog.sortSpeedDesc',
+}
+const STOCK_NOTE_KEYS = {
+  [AVAILABILITY_NOTE]: 'catalog.noteInStock',
+  [LAST_RECORDED_PRICE_NOTE]: 'catalog.noteLastPrice',
+}
+
+const translateByKey = (map, value, t, fallback = value) => {
+  const key = map[value]
+  return key ? t(key) : fallback
+}
+
 function ModelCard({ brand, model, compared, onToggleCompare, compareDisabled, fav, onToggleFav, shortlisted, onToggleShortlist }) {
+  const { t } = useLang()
   const info = GENERATED_BY_KEY.get(`${brand}|${model.name}`)
   const needsReview = Boolean(info && info.needsReview)
   // موديل بسجل Stock مُطابَق، وبه وحدات مسجّلة: مؤشر «متاح» الموجز (بلا تحذير)
@@ -70,7 +107,7 @@ function ModelCard({ brand, model, compared, onToggleCompare, compareDisabled, f
       <a
         className="catalog-card-overlay"
         href={modelHref(brand, model.name)}
-        aria-label={`تفاصيل ${brand} ${model.name}`}
+        aria-label={t('featured.detailsAria', { brand, name: model.name })}
       />
       <div className="catalog-card-top">
         <p className="catalog-card-brand">{brand}</p>
@@ -82,14 +119,16 @@ function ModelCard({ brand, model, compared, onToggleCompare, compareDisabled, f
             disabled={compareDisabled && !compared}
             onClick={() => onToggleCompare(`${brand}|${model.name}`)}
           >
-            قارن
+            {t('budget.compare')}
           </button>
           <button
             type="button"
             className={`catalog-card-shortlist ${shortlisted ? 'is-selected' : ''}`}
             aria-pressed={shortlisted}
-            aria-label={shortlisted ? `إزالة ${brand} ${model.name} من القائمة` : `إضافة ${brand} ${model.name} إلى القائمة`}
-            title={shortlisted ? 'في القائمة' : 'أضف إلى القائمة'}
+            aria-label={shortlisted
+              ? t('catalog.shortlistRemoveAria', { brand, name: model.name })
+              : t('catalog.shortlistAddAria', { brand, name: model.name })}
+            title={shortlisted ? t('catalog.shortlistInTitle') : t('catalog.shortlistAddTitle')}
             onClick={() => onToggleShortlist(`${brand}|${model.name}`)}
           >
             <svg
@@ -112,8 +151,10 @@ function ModelCard({ brand, model, compared, onToggleCompare, compareDisabled, f
             type="button"
             className={`catalog-card-fav ${fav ? 'is-active' : ''}`}
             aria-pressed={fav}
-            aria-label={fav ? `إزالة ${brand} ${model.name} من المفضلة` : `إضافة ${brand} ${model.name} إلى المفضلة`}
-            title={fav ? 'في المفضلة' : 'أضف إلى المفضلة'}
+            aria-label={fav
+              ? t('budget.favRemoveAria', { brand, name: model.name })
+              : t('budget.favAddAria', { brand, name: model.name })}
+            title={fav ? t('budget.favInTitle') : t('budget.favAddTitle')}
             onClick={() => onToggleFav(brand, model.name)}
           >
             <svg
@@ -134,10 +175,10 @@ function ModelCard({ brand, model, compared, onToggleCompare, compareDisabled, f
       </div>
       <h4 className="catalog-card-name">{model.name}</h4>
       <p className="catalog-card-price">
-        <b>{formatDisplayPrice(info ? info.price : model.price, info && info.source)}</b> <span>ج.م</span>
-        {needsReview && <span className="catalog-card-review" title="سعر مصدره قائمة قديمة — قيد المراجعة مع المصدر">*</span>}
+        <b>{formatDisplayPrice(info ? info.price : model.price, info && info.source)}</b> <span>{t('common.currency')}</span>
+        {needsReview && <span className="catalog-card-review" title={t('common.needsReviewTitle')}>*</span>}
       </p>
-      <p className="catalog-card-availability">{availability}</p>
+      <p className="catalog-card-availability">{translateByKey(STOCK_NOTE_KEYS, availability, t)}</p>
       <a
         href="#book"
         className="catalog-card-cta"
@@ -147,7 +188,7 @@ function ModelCard({ brand, model, compared, onToggleCompare, compareDisabled, f
           window.dispatchEvent(new CustomEvent(REQUESTED_MODEL_EVENT))
         }}
       >
-        احجز معاينة
+        {t('common.bookViewing')}
         <svg
           viewBox="0 0 24 24"
           width="15"
@@ -167,6 +208,7 @@ function ModelCard({ brand, model, compared, onToggleCompare, compareDisabled, f
 }
 
 function Catalog() {
+  const { t } = useLang()
   const [brand, setBrand] = useState(ALL_BRANDS)
   const [query, setQuery] = useState('')
   const [priceMin, setPriceMin] = useState('')
@@ -283,6 +325,48 @@ function Catalog() {
 
   const hasFilters = filtersActive || sort !== 'default'
 
+  // النصوص المعروضة تُترجم عند العرض من المعرفات/القيم نفسها — دون تغيير منطق الفلاتر.
+  const ccBandLabel = (id) => translateByKey(CC_BAND_LABEL_KEYS, id, t)
+  const typeLabel = (value) => translateByKey(TYPE_LABEL_KEYS, value, t)
+  const availabilityLabel = (id) => translateByKey(AVAILABILITY_OPTION_KEYS, id, t)
+  const sortLabel = (id) => translateByKey(SORT_LABEL_KEYS, id, t, t('catalog.matchingResults'))
+  const chipLabel = (chip) => {
+    switch (chip.id) {
+      case 'query':
+        return t('catalog.chipQuery', { value: query.trim() })
+      case 'brand':
+        return t('catalog.chipBrand', { value: brand })
+      case 'price': {
+        const min = numeric(priceMin)
+        const max = numeric(priceMax)
+        if (min != null && max != null) {
+          return t('catalog.chipPriceRange', { min, max, currency: t('common.currency') })
+        }
+        if (min != null) return t('catalog.chipPriceFrom', { value: min, currency: t('common.currency') })
+        return t('catalog.chipPriceTo', { value: max, currency: t('common.currency') })
+      }
+      case 'cc': {
+        const min = band ? band.min : null
+        const max = band ? band.max : null
+        if (min != null && max != null) return t('catalog.chipCcRange', { min, max })
+        if (min != null) return t('catalog.chipCcMin', { value: min })
+        return t('catalog.chipCcMax', { value: max })
+      }
+      case 'types':
+        return t('catalog.chipType', { value: types.map(typeLabel).join(' / ') })
+      case 'availability':
+        return t('catalog.chipAvailability', { value: availabilityLabel(availability) })
+      case 'speed':
+        return t('catalog.chipSpeed', { value: numeric(speedMin) })
+      default:
+        return chip.label
+    }
+  }
+  const excludedParts = []
+  if (excludedNoValue.cc > 0) excludedParts.push(t('catalog.excludedCc', { count: excludedNoValue.cc }))
+  if (excludedNoValue.type > 0) excludedParts.push(t('catalog.excludedType', { count: excludedNoValue.type }))
+  if (excludedNoValue.topSpeed > 0) excludedParts.push(t('catalog.excludedSpeed', { count: excludedNoValue.topSpeed }))
+
   // ===== ماركات داخل المعرض → الكتالوج =====
   // البطاق تعرض ماركة (وليس موديلًا)، لذا الهدف الموثوق: فلتر الماركة + تمرير إلى
   // مجموعة الماركة (الترتيب الأصلي) أو أول بطاقة من موديلاتها (الترتيب السعري).
@@ -312,21 +396,19 @@ function Catalog() {
       <section className="section catalog" id="catalog">
       <div className="container">
         <div className="section-head">
-          <p className="section-kicker">الكتالوج الكامل</p>
-          <h2 className="section-title">كل الموديلات حسب الماركة</h2>
-          <p className="section-sub">
-            قائمة شاملة من قائمة أسعار 2026 — الأسعار كما وردت في المصدر، والموديلات بدون سعر غير مُدرجة.
-          </p>
+          <p className="section-kicker">{t('catalog.kicker')}</p>
+          <h2 className="section-title">{t('catalog.title')}</h2>
+          <p className="section-sub">{t('catalog.sub')}</p>
         </div>
 
         <div className="catalog-tools">
           <label className="catalog-field catalog-field-search">
-            <span className="catalog-field-label">ابحث عن موديل أو ماركة</span>
+            <span className="catalog-field-label">{t('catalog.searchLabel')}</span>
             <div className="catalog-search-wrap">
               <input
                 type="search"
                 className="catalog-search"
-                placeholder="مثال: سكوتر SYM أو Jet 150…"
+                placeholder={t('catalog.searchPlaceholder')}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
@@ -334,7 +416,7 @@ function Catalog() {
                 <button
                   type="button"
                   className="catalog-search-clear"
-                  aria-label="مسح البحث"
+                  aria-label={t('catalog.clearSearchAria')}
                   onClick={() => setQuery('')}
                 >
                   ×
@@ -344,13 +426,13 @@ function Catalog() {
           </label>
 
           <label className="catalog-field">
-            <span className="catalog-field-label">الماركة</span>
+            <span className="catalog-field-label">{t('budget.brandLabel')}</span>
             <select
               className="catalog-select"
               value={brand}
               onChange={(event) => setBrand(event.target.value)}
             >
-              <option value={ALL_BRANDS}>كل الماركات</option>
+              <option value={ALL_BRANDS}>{t('budget.allBrands')}</option>
               {CATALOG.map((group) => (
                 <option key={group.brand} value={group.brand}>
                   {group.brand}
@@ -360,15 +442,15 @@ function Catalog() {
           </label>
 
           <div className="catalog-field catalog-field-price">
-            <span className="catalog-field-label" id="catalog-price-label">السعر (ج.م)</span>
+            <span className="catalog-field-label" id="catalog-price-label">{t('catalog.priceLabel', { currency: t('common.currency') })}</span>
             <div className="catalog-price-inputs" role="group" aria-labelledby="catalog-price-label">
               <input
                 type="text"
                 inputMode="numeric"
                 className="catalog-input"
                 dir="ltr"
-                placeholder="من"
-                aria-label="أقل سعر"
+                placeholder={t('catalog.priceFromPlaceholder')}
+                aria-label={t('catalog.priceMinAria')}
                 value={priceMin}
                 onChange={(event) => setPriceMin(event.target.value.replace(/[^\d]/g, ''))}
               />
@@ -378,8 +460,8 @@ function Catalog() {
                 inputMode="numeric"
                 className="catalog-input"
                 dir="ltr"
-                placeholder="إلى"
-                aria-label="أعلى سعر"
+                placeholder={t('catalog.priceToPlaceholder')}
+                aria-label={t('catalog.priceMaxAria')}
                 value={priceMax}
                 onChange={(event) => setPriceMax(event.target.value.replace(/[^\d]/g, ''))}
               />
@@ -387,7 +469,7 @@ function Catalog() {
           </div>
 
           <div className="catalog-field">
-            <span className="catalog-field-label" id="catalog-cc-label">سعة المحرك</span>
+            <span className="catalog-field-label" id="catalog-cc-label">{t('catalog.ccLabel')}</span>
             <div className="catalog-chips" role="group" aria-labelledby="catalog-cc-label">
               {CC_BANDS.map((b) => (
                 <button
@@ -397,14 +479,14 @@ function Catalog() {
                   aria-pressed={ccBand === b.id}
                   onClick={() => setCcBand(b.id)}
                 >
-                  {b.label}
+                  {ccBandLabel(b.id)}
                 </button>
               ))}
             </div>
           </div>
 
           <div className="catalog-field">
-            <span className="catalog-field-label" id="catalog-type-label">نوع المركبة</span>
+            <span className="catalog-field-label" id="catalog-type-label">{t('budget.typeLabel')}</span>
             <div className="catalog-chips" role="group" aria-labelledby="catalog-type-label">
               <button
                 type="button"
@@ -412,7 +494,7 @@ function Catalog() {
                 aria-pressed={types.length === 0}
                 onClick={() => setTypes([])}
               >
-                كل الأنواع
+                {t('budget.allTypes')}
               </button>
               {TYPE_VALUES.map((type) => (
                 <button
@@ -424,14 +506,14 @@ function Catalog() {
                     setTypes((prev) => (prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]))
                   }
                 >
-                  {type}
+                  {typeLabel(type)}
                 </button>
               ))}
             </div>
           </div>
 
           <label className="catalog-field">
-            <span className="catalog-field-label">التوفر</span>
+            <span className="catalog-field-label">{t('catalog.availabilityLabel')}</span>
             <select
               className="catalog-select"
               value={availability}
@@ -439,14 +521,14 @@ function Catalog() {
             >
               {AVAILABILITY_OPTIONS.map((option) => (
                 <option key={option.id} value={option.id}>
-                  {option.label}
+                  {availabilityLabel(option.id)}
                 </option>
               ))}
             </select>
           </label>
 
           <label className="catalog-field">
-            <span className="catalog-field-label">الترتيب</span>
+            <span className="catalog-field-label">{t('catalog.sortLabel')}</span>
             <select
               className="catalog-select"
               value={sort}
@@ -454,7 +536,7 @@ function Catalog() {
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.id} value={option.id}>
-                  {option.label}
+                  {sortLabel(option.id)}
                 </option>
               ))}
             </select>
@@ -462,47 +544,45 @@ function Catalog() {
         </div>
 
         <p className="catalog-results" aria-live="polite">
-          {visibleCount} موديل مطابق من {CATALOG.reduce((sum, group) => sum + group.models.length, 0)}
+          {t('catalog.resultsCount', {
+            count: visibleCount,
+            total: CATALOG.reduce((sum, group) => sum + group.models.length, 0),
+          })}
         </p>
 
         {chips.length > 0 && (
-          <div className="catalog-active" role="group" aria-label="الفلاتر المفعّلة">
-            <span className="catalog-active-title">الفلاتر المفعّلة:</span>
+          <div className="catalog-active" role="group" aria-label={t('catalog.activeFiltersAria')}>
+            <span className="catalog-active-title">{t('catalog.activeFiltersTitle')}</span>
             {chips.map((chip) => (
               <button
                 key={chip.id}
                 type="button"
                 className="catalog-active-chip"
                 onClick={() => clearChip(chip.clear)}
-                aria-label={`إزالة فلتر ${chip.label}`}
+                aria-label={t('catalog.removeFilterAria', { label: chipLabel(chip) })}
               >
-                {chip.label} <span aria-hidden="true">×</span>
+                {chipLabel(chip)} <span aria-hidden="true">×</span>
               </button>
             ))}
             <button type="button" className="catalog-active-clear" onClick={resetFilters}>
-              مسح كل الفلاتر
+              {t('catalog.clearAllFilters')}
             </button>
           </div>
         )}
 
         {filtersActive && excludedNoValue.cc + excludedNoValue.type + excludedNoValue.topSpeed > 0 && (
           <p className="catalog-excluded-note">
-            موديلات مستبعدة لأن القيمة غير منشورة في البيانات:
-            {excludedNoValue.cc > 0 && ` سعة المحرك ${excludedNoValue.cc}`}
-            {excludedNoValue.type > 0 && ` · نوع المركبة ${excludedNoValue.type}`}
-            {excludedNoValue.topSpeed > 0 && ` · السرعة القصوى ${excludedNoValue.topSpeed}`} — لا يُعامل الناقص صفرًا.
+            {t('catalog.excludedPrefix')} {excludedParts.join(' · ')} — {t('catalog.excludedTail')}
           </p>
         )}
 
         {visibleCount === 0 ? (
           <div className="catalog-empty">
-            <p className="catalog-empty-title">لا توجد نتائج مطابقة</p>
-            <p className="catalog-empty-sub">
-              جرّب كلمة بحث أخرى أو أعد ضبط الفلاتر لعرض كل الموديلات.
-            </p>
+            <p className="catalog-empty-title">{t('catalog.emptyTitle')}</p>
+            <p className="catalog-empty-sub">{t('catalog.emptySub')}</p>
             {hasFilters && (
               <button type="button" className="btn btn-ghost catalog-empty-reset" onClick={resetFilters}>
-                إعادة ضبط البحث والفلاتر
+                {t('catalog.resetFilters')}
               </button>
             )}
           </div>
@@ -537,9 +617,7 @@ function Catalog() {
           <div className="catalog-groups">
             <div className="catalog-group">
               <h3 className="catalog-brand">
-                {sort !== 'default'
-                  ? (SORT_OPTIONS.find((option) => option.id === sort)?.label ?? 'النتائج المطابقة')
-                  : 'النتائج المطابقة'}
+                {sort === 'default' || !SORT_LABEL_KEYS[sort] ? t('catalog.matchingResults') : sortLabel(sort)}
                 <span className="catalog-brand-count">{visibleCount}</span>
               </h3>
               <ul className="catalog-grid">
@@ -563,11 +641,11 @@ function Catalog() {
         )}
 
         <p className="disclaimer">
-          بيانات الكتالوج مستخرجة من قائمة الأسعار المرفقة بالمشروع للعرض فقط — بدون إنفنتار أو أرقام مخزون فعلية.
+          {t('catalog.disclaimer')}
         </p>
 
         {compareItems.length > 0 && !compareOpen && (
-          <div className="compare-bar" role="region" aria-label="الموديلات المختارة للمقارنة">
+          <div className="compare-bar" role="region" aria-label={t('catalog.compareBarAria')}>
             <div className="compare-bar-chips">
               {compareItems.map((item) => (
                 <span className="compare-chip" key={item.key}>
@@ -576,7 +654,7 @@ function Catalog() {
                     type="button"
                     className="compare-chip-remove"
                     onClick={() => toggleCompare(item.key)}
-                    aria-label={`إزالة ${item.name} من المقارنة`}
+                    aria-label={t('catalog.removeFromCompareAria', { name: item.name })}
                   >
                     ×
                   </button>
@@ -585,20 +663,20 @@ function Catalog() {
             </div>
             <div className="compare-bar-actions">
               {compareKeys.length >= MAX_COMPARE && (
-                <span className="compare-bar-note">الحد الأقصى {MAX_COMPARE} موديلات</span>
+                <span className="compare-bar-note">{t('catalog.compareLimitNote', { max: MAX_COMPARE })}</span>
               )}
               <button
                 type="button"
                 className="btn btn-primary compare-bar-open"
                 onClick={() => setCompareOpen(true)}
               >
-                قارن ({compareItems.length})
+                {t('catalog.compareButton', { count: compareItems.length })}
               </button>
               <a className="btn btn-ghost compare-bar-page" href="#compare">
-                صفحة المقارنة الكاملة
+                {t('catalog.compareFullPage')}
               </a>
               <button type="button" className="btn btn-ghost compare-bar-clear" onClick={() => clearCompareKeys()}>
-                مسح
+                {t('catalog.clear')}
               </button>
             </div>
           </div>

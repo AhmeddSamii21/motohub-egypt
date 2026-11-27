@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Local backups (never published)
+_backup_i18n/
+_backup_src/
+*.bak
+
 # Environment variables
 .env
 .env.*

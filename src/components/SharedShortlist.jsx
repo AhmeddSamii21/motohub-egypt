@@ -4,6 +4,7 @@ import { modelHref } from '../data/modelSlug'
 import { GENERATED_BY_KEY, formatDisplayPrice } from '../data/modelDisplay'
 import { AVAILABILITY_NOTE, LAST_RECORDED_PRICE_NOTE } from '../data/generatedStock'
 import { CATALOG } from '../data/catalog'
+import { useLang } from '../i18n/LanguageContext'
 import './SharedShortlist.css'
 
 /**
@@ -24,6 +25,7 @@ for (const group of CATALOG) {
 }
 
 function SharedShortlist() {
+  const { t } = useLang()
   // استخراج المعرف المشفر من الرابط — القيمة الابتدائية من الهاز الحالي،
   // والتحديث عند التنقل بين روابط مشاركة متعددة في نفس التبويب عبر hashchange
   const readSharedHash = () => {
@@ -67,11 +69,11 @@ function SharedShortlist() {
     return (
       <div className="shared-shortlist error">
         <div className="container">
-          <h1>قائمة الموديلات المشاركة</h1>
+          <h1>{t('share.sharedTitle')}</h1>
           <div className="error-message">
-            <p>رابط غير صالح أو معطوب.</p>
-            <p>تأكد من الرابط أو اطلب من الشخص المشارك رابطًا جديدًا.</p>
-            <a href="#catalog" className="btn btn-primary">العودة إلى الكتالوج</a>
+            <p>{t('share.invalidLink')}</p>
+            <p>{t('share.invalidLinkHint')}</p>
+            <a href="#catalog" className="btn btn-primary">{t('share.backToCatalog')}</a>
           </div>
         </div>
       </div>
@@ -82,11 +84,11 @@ function SharedShortlist() {
     return (
       <div className="shared-shortlist empty">
         <div className="container">
-          <h1>قائمة الموديلات المشاركة</h1>
+          <h1>{t('share.sharedTitle')}</h1>
           <div className="empty-message">
-            <p>لا توجد موديلات صالحة في هذه القائمة.</p>
-            <p>قد تكون الموديلات محذوفة من الكتالوج أو الرابط معطوب.</p>
-            <a href="#catalog" className="btn btn-primary">العودة إلى الكتالوج</a>
+            <p>{t('share.noValidModels')}</p>
+            <p>{t('share.noValidHint')}</p>
+            <a href="#catalog" className="btn btn-primary">{t('share.backToCatalog')}</a>
           </div>
         </div>
       </div>
@@ -96,26 +98,31 @@ function SharedShortlist() {
   return (
     <div className="shared-shortlist">
       <div className="container">
-        <h1>قائمة موديلات MotoHub Egypt المشاركة</h1>
+        <h1>{t('share.sharedBrandTitle')}</h1>
 
         {missingCount > 0 && (
           <div className="missing-models-warning">
-            <p>⚠️ {missingCount} موديل{missingCount > 1 ? 'ات' : ''} غير متوف{missingCount > 1 ? 'رة' : 'ر'} حاليًا في الكتالوج</p>
-            <p>قد تكون هذه الموديلات محذوفة أو غير متوفرة مؤقتًا</p>
+            <p>
+              {missingCount === 1
+                ? t('share.missingOne')
+                : t('share.missingMany', { count: missingCount })}
+            </p>
+            <p>{t('share.missingHint')}</p>
           </div>
         )}
 
         <div className="shared-models">
           {models.map((model) => {
             const info = GENERATED_BY_KEY.get(model.key)
-            const availability = info && info.stockUnits > 0 ? AVAILABILITY_NOTE : LAST_RECORDED_PRICE_NOTE
+            const noteKey = info && info.stockUnits > 0 ? AVAILABILITY_NOTE : LAST_RECORDED_PRICE_NOTE
+            const availability = noteKey === AVAILABILITY_NOTE ? t('model.available') : t('model.lastPriceNote')
 
             return (
               <div key={model.key} className="shared-model">
                 <a
                   href={modelHref(model.brand, model.name)}
                   className="shared-model-link"
-                  aria-label={`تفاصيل ${model.brand} ${model.name}`}
+                  aria-label={t('featured.detailsAria', { brand: model.brand, name: model.name })}
                 >
                   <div className="shared-model-image">
                     {/* صورة افتراضية - سيتم استبدالها بالصور الحقيقية عند توفرها */}
@@ -126,7 +133,7 @@ function SharedShortlist() {
                   <div className="shared-model-info">
                     <h3>{model.brand} {model.name}</h3>
                     <p className="shared-model-price">
-                      <b>{formatDisplayPrice(info ? info.price : model.price, info && info.source)}</b> <span>ج.م</span>
+                      <b>{formatDisplayPrice(info ? info.price : model.price, info && info.source)}</b> <span>{t('common.currency')}</span>
                     </p>
                     <p className="shared-model-availability">{availability}</p>
                   </div>
@@ -138,12 +145,10 @@ function SharedShortlist() {
 
         <div className="shared-shortlist-footer">
           <div className="shortlist-actions">
-            <a href="#catalog" className="btn btn-primary">تصفح الكتالوج الكامل</a>
-            <a href="#finder" className="btn btn-secondary">ابحث عن موديل مناسب</a>
+            <a href="#catalog" className="btn btn-primary">{t('share.browseFullCatalog')}</a>
+            <a href="#finder" className="btn btn-secondary">{t('share.findModel')}</a>
           </div>
-          <p className="shortlist-note">
-            هذه القائمة مشاركة من MotoHub Egypt — جميع البيانات تعتمد على الكتالوج الحالي
-          </p>
+          <p className="shortlist-note">{t('share.footerNote')}</p>
         </div>
       </div>
     </div>

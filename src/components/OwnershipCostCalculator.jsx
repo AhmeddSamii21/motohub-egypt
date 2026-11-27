@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLang } from '../i18n/LanguageContext'
 import { calculateOwnershipCost } from '../data/ownershipCost'
 import './OwnershipCostCalculator.css'
 
@@ -27,13 +28,42 @@ const onlyNumber = (value) => {
 }
 
 const SHARED_FIELDS = [
-  { id: 'cost-efficiency', key: 'kmPerLiter', label: 'الاستهلاك (كم لكل لتر) — تقديرك أنت', placeholder: 'مثال: 25' },
-  { id: 'cost-fuel-price', key: 'fuelPrice', label: 'سعر لتر الوقود (ج.م) — من منطقتك', placeholder: 'مثال: 14' },
-  { id: 'cost-maintenance', key: 'maintenance', label: 'الصيانة الشهرية (ج.م) — تقديرك أنت', placeholder: 'مثال: 200' },
-  { id: 'cost-other', key: 'otherExpenses', label: 'مصاريف شهرية أخرى (ج.م) — اختيارية', placeholder: 'مثال: 100' },
+  { id: 'cost-efficiency', key: 'kmPerLiter', labelKey: 'runCost.efficiencyLabel', placeholderKey: 'runCost.efficiencyPlaceholder' },
+  { id: 'cost-fuel-price', key: 'fuelPrice', labelKey: 'runCost.fuelPriceLabel', placeholderKey: 'runCost.fuelPricePlaceholder' },
+  { id: 'cost-maintenance', key: 'maintenance', labelKey: 'runCost.maintenanceLabel', placeholderKey: 'runCost.maintenancePlaceholder' },
+  { id: 'cost-other', key: 'otherExpenses', labelKey: 'runCost.otherLabel', placeholderKey: 'runCost.otherPlaceholder' },
 ]
 
+// رسائل التحقق مولّدة في ownershipCost.js (منطق صرف دون تعديل) — الترجمة عند العرض فقط.
+const COST_ERROR_KEYS = {
+  'أدخل المسافة الشهرية المقطوعة بالكيلومترات': 'runCost.error.monthlyKmMissing',
+  'المسافة الشهرية لا تقبل قيمة سالبة': 'runCost.error.monthlyKmNegative',
+  'أدخل مسافة شهرية أكبر من صفر': 'runCost.error.monthlyKmZero',
+  'أدخل المسافة اليومية المقطوعة بالكيلومترات': 'runCost.error.dailyKmMissing',
+  'المسافة اليومية لا تقبل قيمة سالبة': 'runCost.error.dailyKmNegative',
+  'أدخل عدد أيام الركوب في الشهر': 'runCost.error.daysMissing',
+  'أيام الركوب يجب أن تكون عددًا صحيحًا من 1 إلى 31': 'runCost.error.daysInteger',
+  'أيام الركوب يجب أن تكون بين 1 و31 يومًا في الشهر': 'runCost.error.daysRange',
+  'أدخل مسافة أكبر من صفر': 'runCost.error.distanceZero',
+  'أدخل المصاريف الأخرى بالجنيه أو اتركها فارغة': 'runCost.error.otherMissing',
+  'المصاريف الأخرى لا تقبل قيمة سالبة': 'runCost.error.otherNegative',
+  'أدخل استهلاك الموتوسيكل (كم لكل لتر)': 'runCost.error.efficiencyMissing',
+  'الاستهلاك يجب أن يكون أكبر من صفر — لا يمكن القسمة على صفر': 'runCost.error.efficiencyZero',
+  'أدخل سعر لتر الوقود بالجنيه': 'runCost.error.fuelPriceMissing',
+  'سعر اللتر لا يقبل قيمة سالبة': 'runCost.error.fuelPriceNegative',
+  'أدخل تكلفة الصيانة والمصاريف الشهرية بالجنيه': 'runCost.error.maintenanceMissing',
+  'تكلفة الصيانة والمصاريف لا تقبل قيمة سالبة': 'runCost.error.maintenanceNegative',
+  'القيم المُدخلة تُنتج أرقامًا أكبر من أن تُحسب — جرِّب قيمًا أصغر': 'common.overflowError',
+}
+
+const translateCostError = (message, t) => {
+  const key = COST_ERROR_KEYS[message]
+  if (!key) return message
+  return key === 'runCost.error.daysRange' ? t(key, { min: 1, max: 31 }) : t(key)
+}
+
 function OwnershipCostCalculator() {
+  const { t } = useLang()
   const [distanceMode, setDistanceMode] = useState('daily')
   const [values, setValues] = useState({
     dailyKm: '',
@@ -55,19 +85,16 @@ function OwnershipCostCalculator() {
     <section className="section ownership" id="ownership-cost">
       <div className="container">
         <div className="section-head">
-          <p className="section-kicker">حاسبة التشغيل</p>
-          <h2 className="section-title">احسب تكلفة تشغيل موتوسيكلك شهريًا</h2>
-          <p className="section-sub">
-            أدخل مسافتك (يوميًا مع أيام الركوب أو شهريًا مباشرة) واستهلاك الموتوسيكل وسعر اللتر
-            وتكاليف الصيانة، لترى تقديرًا لاستهلاك الوقود وتكلفة التشغيل شهريًا وسنويًا.
-          </p>
+          <p className="section-kicker">{t('nav.runningCost')}</p>
+          <h2 className="section-title">{t('runCost.costTitle')}</h2>
+          <p className="section-sub">{t('runCost.costSub')}</p>
         </div>
 
         <div className="cost-panel">
           <div className="cost-controls">
             <div className="cost-field">
               <span className="cost-label" id="cost-mode-label">
-                طريقة إدخال المسافة
+                {t('runCost.modeLabel')}
               </span>
               <div className="cost-chips" role="group" aria-labelledby="cost-mode-label">
                 <button
@@ -76,7 +103,7 @@ function OwnershipCostCalculator() {
                   aria-pressed={distanceMode === 'daily'}
                   onClick={() => setDistanceMode('daily')}
                 >
-                  يوميًا × أيام الركوب
+                  {t('runCost.modeDaily')}
                 </button>
                 <button
                   type="button"
@@ -84,17 +111,17 @@ function OwnershipCostCalculator() {
                   aria-pressed={distanceMode === 'monthly'}
                   onClick={() => setDistanceMode('monthly')}
                 >
-                  مسافة شهرية مباشرة
+                  {t('runCost.modeMonthly')}
                 </button>
               </div>
-              <p className="cost-hint">التبديل بين الوضعين لا يضيع ما أدخلته — كل وضع يحتفظ بقيمته.</p>
+              <p className="cost-hint">{t('runCost.modeHint')}</p>
             </div>
 
             {distanceMode === 'daily' ? (
               <>
                 <div className="cost-field">
                   <label className="cost-label" htmlFor="cost-daily-km">
-                    المسافة اليومية (كم)
+                    {t('runCost.dailyKmLabel')}
                   </label>
                   <input
                     id="cost-daily-km"
@@ -102,14 +129,14 @@ function OwnershipCostCalculator() {
                     type="text"
                     inputMode="decimal"
                     dir="ltr"
-                    placeholder="مثال: 30"
+                    placeholder={t('runCost.dailyKmPlaceholder')}
                     value={values.dailyKm}
                     onChange={onChange('dailyKm')}
                   />
                 </div>
                 <div className="cost-field">
                   <label className="cost-label" htmlFor="cost-days">
-                    أيام الركوب في الشهر
+                    {t('runCost.daysLabel')}
                   </label>
                   <input
                     id="cost-days"
@@ -117,7 +144,7 @@ function OwnershipCostCalculator() {
                     type="text"
                     inputMode="numeric"
                     dir="ltr"
-                    placeholder="مثال: 26"
+                    placeholder={t('runCost.daysPlaceholder')}
                     value={values.daysPerMonth}
                     onChange={onChange('daysPerMonth')}
                   />
@@ -126,7 +153,7 @@ function OwnershipCostCalculator() {
             ) : (
               <div className="cost-field">
                 <label className="cost-label" htmlFor="cost-monthly-km">
-                  المسافة الشهرية (كم)
+                  {t('runCost.monthlyKmLabel')}
                 </label>
                 <input
                   id="cost-monthly-km"
@@ -134,7 +161,7 @@ function OwnershipCostCalculator() {
                   type="text"
                   inputMode="decimal"
                   dir="ltr"
-                  placeholder="مثال: 780"
+                  placeholder={t('runCost.monthlyKmPlaceholder')}
                   value={values.monthlyKm}
                   onChange={onChange('monthlyKm')}
                 />
@@ -144,7 +171,7 @@ function OwnershipCostCalculator() {
             {SHARED_FIELDS.map((field) => (
               <div className="cost-field" key={field.key}>
                 <label className="cost-label" htmlFor={field.id}>
-                  {field.label}
+                  {t(field.labelKey, { currency: t('common.currency') })}
                 </label>
                 <input
                   id={field.id}
@@ -152,7 +179,7 @@ function OwnershipCostCalculator() {
                   type="text"
                   inputMode="decimal"
                   dir="ltr"
-                  placeholder={field.placeholder}
+                  placeholder={t(field.placeholderKey)}
                   value={values[field.key]}
                   onChange={onChange(field.key)}
                 />
@@ -165,66 +192,57 @@ function OwnershipCostCalculator() {
               <>
                 <div className="cost-result-grid">
                   <div className="cost-stat">
-                    <p className="cost-stat-label">المسافة الشهرية</p>
+                    <p className="cost-stat-label">{t('runCost.monthlyDistanceStat')}</p>
                     <p className="cost-stat-value" dir="ltr">
                       {formatEGP(result.monthlyKm)}
                     </p>
-                    <p className="cost-stat-unit">كم / شهر</p>
+                    <p className="cost-stat-unit">{t('runCost.kmPerMonthUnit')}</p>
                   </div>
                   <div className="cost-stat">
-                    <p className="cost-stat-label">استهلاك الوقود الشهري</p>
+                    <p className="cost-stat-label">{t('runCost.monthlyLitersStat')}</p>
                     <p className="cost-stat-value" dir="ltr">
                       {formatLiters(result.monthlyLiters)}
                     </p>
-                    <p className="cost-stat-unit">لتر / شهر</p>
+                    <p className="cost-stat-unit">{t('runCost.litersPerMonthUnit')}</p>
                   </div>
                   <div className="cost-stat">
-                    <p className="cost-stat-label">تكلفة الوقود الشهرية</p>
+                    <p className="cost-stat-label">{t('runCost.monthlyFuelCostStat')}</p>
                     <p className="cost-stat-value" dir="ltr">
                       {formatEGP(result.monthlyFuelCost)}
                     </p>
-                    <p className="cost-stat-unit">ج.م / شهر</p>
+                    <p className="cost-stat-unit">{t('runCost.fuelCostUnit', { currency: t('common.currency') })}</p>
                   </div>
                   <div className="cost-stat cost-stat-focus">
-                    <p className="cost-stat-label">إجمالي التشغيل الشهري</p>
+                    <p className="cost-stat-label">{t('runCost.monthlyTotalStat')}</p>
                     <p className="cost-stat-value" dir="ltr">
                       {formatEGP(result.monthlyTotal)}
                     </p>
-                    <p className="cost-stat-unit">ج.م / شهر</p>
+                    <p className="cost-stat-unit">{t('runCost.fuelCostUnit', { currency: t('common.currency') })}</p>
                   </div>
                   <div className="cost-stat">
-                    <p className="cost-stat-label">إجمالي التشغيل السنوي</p>
+                    <p className="cost-stat-label">{t('runCost.annualTotalStat')}</p>
                     <p className="cost-stat-value" dir="ltr">
                       {formatEGP(result.annualTotal)}
                     </p>
-                    <p className="cost-stat-unit">ج.م / سنة</p>
+                    <p className="cost-stat-unit">{t('runCost.annualUnit', { currency: t('common.currency') })}</p>
                   </div>
                 </div>
 
-                <p className="cost-note">
-                  النتائج تقديرات محسوبة من القيم التي أدخلتها أنت: لترات الشهر = (المسافة الشهرية
-                  ÷ كم لكل لتر)، تكلفة الوقود = اللترات × سعر اللتر، والإجمالي = الوقود + الصيانة +
-                  مصاريف أخرى، والسنوي = الشهري × 12. الاستهلاك وسعر اللتر ومصاريف الصيانة كلها
-                  تقديراتك أنت — ليست مواصفات موثقة من المعرض.
-                </p>
+                <p className="cost-note">{t('runCost.note')}</p>
               </>
             ) : (
-              <p className="cost-hint">{result.error}</p>
+              <p className="cost-hint">{translateCostError(result.error, t)}</p>
             )}
           </div>
         </div>
 
         <div className="cost-compare-cta">
           <a href="#running-cost" className="btn btn-ghost">
-            قارن تكلفة تشغيل موديلين — بالأسفل
+            {t('runCost.compareCta')}
           </a>
         </div>
 
-        <p className="cost-disclaimer">
-          تقديرات استرشادية من مُدخلاتك فقط — لا نفترض أي سعر وقود ولا أي رقم استهلاك لموديل بعينه،
-          فادخل أرقام موتوسيكلك وأسعار منطقتك للحصول على تقدير أقرب للواقع، والأرقام الفعلية تختلف
-          حسب أسعار المحروقات وطريقة القيادة وحالة الصيانة.
-        </p>
+        <p className="cost-disclaimer">{t('runCost.disclaimer')}</p>
       </div>
     </section>
   )

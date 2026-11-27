@@ -128,7 +128,7 @@
   max-width: 100%;
   padding: 0.65rem 0.85rem;
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 1rem; /* 16px — يمنع تكبير iOS Safari عند التركيز */
   color: var(--text);
   background: var(--bg-2);
   border: 1px solid var(--line);
@@ -916,4 +916,80 @@
   font-size: 0.82rem;
   font-weight: 700;
 }
+}
+
+/* ===== حزمة بداية المالك الجديد (تسليم وبدء) ===== */
+
+.garage-handover {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.garage-handover-progress {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  color: var(--accent-2);
+  font-size: 0.87rem;
+  font-weight: 700;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.garage-handover-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.garage-handover-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.35rem 0;
+  color: var(--metal);
+  font-size: 0.82rem;
+  line-height: 1.7;
+  cursor: pointer;
+}
+
+.garage-handover-item input[type='checkbox'] {
+  margin-top: 0.3rem;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+
+.garage-handover-sub {
+  margin: 0.5rem 0 0;
+  color: var(--accent-2);
+  font-size: 0.95rem;
+}
+
+.garage-handover-steps {
+  margin: 0;
+  padding-inline-start: 1.15rem;
+  color: var(--metal);
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+.garage-handover-next {
+  padding: 1rem 1.1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.garage-handover-next p {
+  margin: 0 0 0.75rem;
+  color: var(--metal);
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+@media (max-width: 640px) {
+  .garage-handover-item {
+    font-size: 0.8rem;
+  }
 }

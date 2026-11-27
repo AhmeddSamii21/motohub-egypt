@@ -7,6 +7,7 @@ import {
 import { TYPE_VALUES } from '../data/catalogDiscovery.js'
 import { toggleCompareKey, readCompareKeys, COMPARE_EVENT, COMPARE_LIMIT } from '../data/compareStore.js'
 import { readFavorites, toggleFavorite, FAVORITES_EVENT } from '../data/favoritesStore.js'
+import { useLang } from '../i18n/LanguageContext'
 import './Recommender.css'
 
 /**
@@ -25,11 +26,29 @@ const CAPACITY_BANDS = [
   { id: 'big', label: 'أكبر من 200cc', min: 200, max: null },
 ]
 
-const NEEDS_REVIEW_TITLE = 'سعر مصدره قائمة قديمة — قيد المراجعة مع المصدر'
-
 const STEPS = ['الميزانية', 'الغرض', 'النوع', 'سعة المحرك والمسافة اليومية']
 
 function Recommender() {
+  const { t } = useLang()
+  // ترجمة تسميات العرض فقط: المعرّفات والقيم الحدّية المستخدمة في الترشيح تبقى كما هي.
+  const purposeLabels = {
+    '': t('helpMe.purposeGeneral'),
+    commute: t('helpMe.purposeCommute'),
+    delivery: t('helpMe.purposeDelivery'),
+    touring: t('helpMe.purposeTouring'),
+  }
+  const typeLabels = {
+    'سكوتر': t('discover.typeScooter'),
+    'موتوسيكل': t('discover.typeMotorcycle'),
+    'بيتش باجي': t('discover.typeBuggy'),
+    'جولف كار': t('discover.typeGolfCart'),
+  }
+  const capacityLabels = {
+    '': t('helpMe.capacityAny'),
+    small: t('helpMe.capacitySmall'),
+    mid: t('helpMe.capacityMid'),
+    big: t('helpMe.capacityBig'),
+  }
   const [step, setStep] = useState(0) // 0..3 أسئلة، 4 = النتائج
   const [budget, setBudget] = useState('')
   const [purpose, setPurpose] = useState('')
@@ -68,18 +87,19 @@ function Recommender() {
     <section className="section recommender" id="recommend-model">
       <div className="container">
         <div className="section-head">
-          <p className="section-kicker">اكتشف موتوسيكلك المناسب</p>
-          <h2 className="section-title">اكتشف موتوسيكلك المناسب في خطوات قليلة</h2>
-          <p className="section-sub">
-            أجب عن أسئلة قصيرة — التوصية تعتمد حصرًا على الأسعار والمواصفات المنشورة من المصدر،
-            وكل نتيجة تشرح سبب اقتراحها. لا توجد ادعاءات أداء أو استهلاك وقود.
-          </p>
+          <p className="section-kicker">{t('helpMe.kicker')}</p>
+          <h2 className="section-title">{t('helpMe.title')}</h2>
+          <p className="section-sub">{t('helpMe.intro')}</p>
         </div>
 
         <div className="rec-panel">
           {stepVisible && (
-            <div className="rec-steps" role="group" aria-label={`خطوة ${step + 1} من ${STEPS.length}`}>
-              <p className="rec-step-count">خطوة {step + 1} من {STEPS.length}</p>
+            <div
+              className="rec-steps"
+              role="group"
+              aria-label={t('helpMe.step', { current: step + 1, total: STEPS.length })}
+            >
+              <p className="rec-step-count">{t('helpMe.step', { current: step + 1, total: STEPS.length })}</p>
               <div className="rec-progress" aria-hidden="true">
                 {STEPS.map((label, index) => (
                   <span key={label} className={`rec-progress-dot ${index <= step ? 'is-done' : ''}`} />
@@ -89,7 +109,7 @@ function Recommender() {
               {step === 0 && (
                 <div className="rec-step">
                   <label className="rec-label" htmlFor="rec-budget">
-                    ميزانيتك (ج.م)
+                    {t('helpMe.budgetLabel', { currency: t('common.currency') })}
                   </label>
                   <input
                     id="rec-budget"
@@ -97,17 +117,17 @@ function Recommender() {
                     type="text"
                     inputMode="numeric"
                     dir="ltr"
-                    placeholder="مثال: 60000"
+                    placeholder={t('helpMe.budgetPlaceholder')}
                     value={budget}
                     onChange={(event) => setBudget(onlyDigits(event.target.value))}
                   />
-                  {!budgetReady && <p className="rec-hint">هذه الخطوة مطلوبة — تدخل الميزانية كمرشِّح حقيقي على أسعار الكتالوج.</p>}
+                  {!budgetReady && <p className="rec-hint">{t('helpMe.budgetRequiredHint')}</p>}
                 </div>
               )}
 
               {step === 1 && (
                 <div className="rec-step">
-                  <span className="rec-label" id="rec-purpose-label">الغرض الأساسي (اختياري)</span>
+                  <span className="rec-label" id="rec-purpose-label">{t('helpMe.purposeLabel')}</span>
                   <div className="rec-chips" role="group" aria-labelledby="rec-purpose-label">
                     {PURPOSES.map((p) => (
                       <button
@@ -117,19 +137,17 @@ function Recommender() {
                         aria-pressed={purpose === p.id}
                         onClick={() => setPurpose(p.id)}
                       >
-                        {p.label}
+                        {purposeLabels[p.id]}
                       </button>
                     ))}
                   </div>
-                  <p className="rec-hint">
-                    الترجيح يعتمد مواصفات موثَّقة فقط (ناقل أوتوماتيك، سعة وقود، سرعة قصوى، تبريد) — ما لا تُوثَّق مواصفته لا يكسب نقاطًا.
-                  </p>
+                  <p className="rec-hint">{t('helpMe.purposeHint')}</p>
                 </div>
               )}
 
               {step === 2 && (
                 <div className="rec-step">
-                  <span className="rec-label" id="rec-type-label">نوع المركبة المفضل (اختياري)</span>
+                  <span className="rec-label" id="rec-type-label">{t('helpMe.typeLabel')}</span>
                   <div className="rec-chips" role="group" aria-labelledby="rec-type-label">
                     <button
                       type="button"
@@ -137,7 +155,7 @@ function Recommender() {
                       aria-pressed={type === ''}
                       onClick={() => setType('')}
                     >
-                      أي نوع
+                      {t('helpMe.anyType')}
                     </button>
                     {TYPE_VALUES.map((value) => (
                       <button
@@ -147,17 +165,17 @@ function Recommender() {
                         aria-pressed={type === value}
                         onClick={() => setType(value)}
                       >
-                        {value}
+                        {typeLabels[value] ?? value}
                       </button>
                     ))}
                   </div>
-                  <p className="rec-hint">الأنواع كما وردت في المواصفات المنشورة فقط — الموديل بلا نوع منشور يُستبعد ويُذكر عدده.</p>
+                  <p className="rec-hint">{t('helpMe.typeHint')}</p>
                 </div>
               )}
 
               {step === 3 && (
                 <div className="rec-step">
-                  <span className="rec-label" id="rec-band-label">سعة المحرك المفضلة (اختياري)</span>
+                  <span className="rec-label" id="rec-band-label">{t('helpMe.capacityLabel')}</span>
                   <div className="rec-chips" role="group" aria-labelledby="rec-band-label">
                     {CAPACITY_BANDS.map((b) => (
                       <button
@@ -167,12 +185,12 @@ function Recommender() {
                         aria-pressed={bandId === b.id}
                         onClick={() => setBandId(b.id)}
                       >
-                        {b.label}
+                        {capacityLabels[b.id]}
                       </button>
                     ))}
                   </div>
                   <label className="rec-label rec-label-km" htmlFor="rec-km">
-                    المسافة المتوقعة يوميًا (كم — اختياري)
+                    {t('helpMe.dailyKmLabel')}
                   </label>
                   <input
                     id="rec-km"
@@ -180,18 +198,18 @@ function Recommender() {
                     type="text"
                     inputMode="numeric"
                     dir="ltr"
-                    placeholder="مثال: 40"
+                    placeholder={t('helpMe.dailyKmPlaceholder')}
                     value={dailyKm}
                     onChange={(event) => setDailyKm(onlyDigits(event.target.value))}
                   />
-                  <p className="rec-hint">30 كم يوميًا أو أكثر تضيف ترجيح سعة وقود أكبر (مدى أطول بين تعبئة) — حصرًا عند توثيق السعة.</p>
+                  <p className="rec-hint">{t('helpMe.dailyKmHint')}</p>
                 </div>
               )}
 
               <div className="rec-step-actions">
                 {step > 0 && (
                   <button type="button" className="btn btn-ghost" onClick={() => setStep(step - 1)}>
-                    السابق
+                    {t('helpMe.previous')}
                   </button>
                 )}
                 <button
@@ -200,7 +218,7 @@ function Recommender() {
                   disabled={step === 0 && !budgetReady}
                   onClick={() => setStep(step + 1)}
                 >
-                  {step === 3 ? 'اعرض التوصيات' : 'التالي'}
+                  {step === 3 ? t('helpMe.showResults') : t('helpMe.next')}
                 </button>
               </div>
             </div>
@@ -210,7 +228,7 @@ function Recommender() {
             <div className="rec-results" aria-live="polite">
               <div className="rec-step-actions rec-step-actions-top">
                 <button type="button" className="btn btn-ghost" onClick={() => setStep(3)}>
-                  تعديل الإجابات
+                  {t('helpMe.editAnswers')}
                 </button>
                 <button
                   type="button"
@@ -223,7 +241,7 @@ function Recommender() {
                     setStep(1)
                   }}
                 >
-                  ابدأ من جديد
+                  {t('helpMe.startOver')}
                 </button>
               </div>
 
@@ -231,28 +249,51 @@ function Recommender() {
                 <p className="rec-hint">{result.error}</p>
               ) : result.totalCount === 0 ? (
                 <div className="rec-empty">
-                  <p>لا يوجد موديل مطابق لإجاباتك الحالية — الأسباب بحسب البيانات الفعلية:</p>
+                  <p>{t('helpMe.emptyTitle')}</p>
                   <ul>
-                    <li>{result.excluded.overBudget} موديل أغلى من الميزانية المحددة.</li>
-                    {bandActive && <li>{result.excluded.noCapacity} موديل بلا سعة محرك منشورة (لا يُعامل صفرًا).</li>}
-                    {type && <li>{result.excluded.missingType} موديل بلا نوع منشور، و{result.excluded.typeMismatch} من نوع آخر.</li>}
+                    <li>
+                      {result.excluded.overBudget === 1
+                        ? t('helpMe.emptyOverBudgetOne', { count: result.excluded.overBudget })
+                        : t('helpMe.emptyOverBudgetMany', { count: result.excluded.overBudget })}
+                    </li>
+                    {bandActive && (
+                      <li>
+                        {result.excluded.noCapacity === 1
+                          ? t('helpMe.emptyNoCapacityOne', { count: result.excluded.noCapacity })
+                          : t('helpMe.emptyNoCapacityMany', { count: result.excluded.noCapacity })}
+                      </li>
+                    )}
+                    {type && (
+                      <li>
+                        {result.excluded.missingType === 1
+                          ? t('helpMe.emptyTypeOne', { mismatch: result.excluded.typeMismatch })
+                          : t('helpMe.emptyTypeMany', {
+                              missing: result.excluded.missingType,
+                              mismatch: result.excluded.typeMismatch,
+                            })}
+                      </li>
+                    )}
                   </ul>
-                  <p>عدّل إجاباتك (ميزانية أعلى، أو تخطَّ النوع/السعة) ثم أعد العرض.</p>
+                  <p>{t('helpMe.emptyHint')}</p>
                 </div>
               ) : (
                 <>
                   <p className="rec-count">
-                    {result.totalCount} موديل ضمن ميزانيتك
-                    {result.totalCount > PERFECT_SHOW_LIMIT ? ` — أفضل ${PERFECT_SHOW_LIMIT} من حيث مطابقة إجاباتك` : ' — مطابقة لإجاباتك'}
+                    {result.totalCount === 1
+                      ? t('helpMe.budgetCountOne')
+                      : t('budget.summaryAffordable', { count: result.totalCount })}
+                    {result.totalCount > PERFECT_SHOW_LIMIT
+                      ? t('helpMe.countTopSuffix', { limit: PERFECT_SHOW_LIMIT })
+                      : t('helpMe.countMatchSuffix')}
                   </p>
                   {bandActive && result.excluded.noCapacity > 0 && (
                     <p className="rec-note">
-                      استُبعد {result.excluded.noCapacity} موديل لأن سعته غير منشورة — لا يُعامل الناقص صفرًا.
+                      {result.excluded.noCapacity === 1
+                        ? t('helpMe.excludedCapacityOne', { count: result.excluded.noCapacity })
+                        : t('helpMe.excludedCapacityMany', { count: result.excluded.noCapacity })}
                     </p>
                   )}
-                  <p className="rec-note">
-                    الترتيب: الأقرب لإجاباتك (نقاط الغرض/التوفر من البيانات) ثم الأرخص — لا يُعلَن «أفضل موديل» مطلقًا.
-                  </p>
+                  <p className="rec-note">{t('helpMe.orderNote')}</p>
                   <div className="rec-grid">
                     {result.matches.map((m) => {
                       const key = `${m.brand}|${m.name}`
@@ -263,9 +304,9 @@ function Recommender() {
                           <p className="rec-card-brand">{m.brand}</p>
                           <h4 className="rec-card-name">{m.name}</h4>
                           <p className="rec-card-price">
-                            <b>{m.displayPrice}</b> <span>ج.م</span>
+                            <b>{m.displayPrice}</b> <span>{t('common.currency')}</span>
                             {m.needsReview && (
-                              <span className="rec-card-review" title={NEEDS_REVIEW_TITLE}>
+                              <span className="rec-card-review" title={t('common.needsReviewTitle')}>
                                 *
                               </span>
                             )}
@@ -287,7 +328,7 @@ function Recommender() {
                           <div className="rec-card-actions">
                             {m.href && (
                               <a className="rec-card-link" href={m.href}>
-                                التفاصيل
+                                {t('common.details')}
                               </a>
                             )}
                             <button
@@ -296,17 +337,17 @@ function Recommender() {
                               disabled={!compared && compareKeys.length >= COMPARE_LIMIT}
                               onClick={() => toggleCompareKey(key)}
                             >
-                              {compared ? 'في المقارنة ✓' : 'قارن'}
+                              {compared ? t('discover.inCompare') : t('budget.compare')}
                             </button>
                             <button
                               type="button"
                               className={`rec-card-tool ${fav ? 'is-active' : ''}`}
                               onClick={() => toggleFavorite(m.brand, m.name)}
                             >
-                              {fav ? 'في المفضلة ✓' : 'مفضلة'}
+                              {fav ? t('helpMe.inFavorites') : t('helpMe.addFavorite')}
                             </button>
                             <a href="#book" className="rec-card-tool rec-card-book">
-                              احجز معاينة
+                              {t('common.bookViewing')}
                             </a>
                           </div>
                         </article>
@@ -319,11 +360,7 @@ function Recommender() {
           )}
         </div>
 
-        <p className="rec-disclaimer">
-          التوصيات مبنية حصريًا على أسعار الكتالوج والمواصفات المنشورة من المصدر المعتمد — لا ادعاءات أداء أو
-          استهلاك وقود أو خطط تقسيط، ولا يُعلَن موديل «أفضل» مطلقًا. الموديلات بعلامة * أسعارها من قائمة قديمة
-          قيد المراجعة مع المصدر.
-        </p>
+        <p className="rec-disclaimer">{t('helpMe.disclaimer')}</p>
       </div>
     </section>
   )

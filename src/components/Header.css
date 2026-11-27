@@ -53,6 +53,37 @@
   gap: 0.25rem;
 }
 
+/* ===== Card-style navigation container ===== */
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.4rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* سطح القائمة على الشاشات العريضة يبقى صفًا واحدًا كما كان */
+.site-nav-scroll {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.nav-group,
+.nav-group-list {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.nav-group-title {
+  display: none;
+}
+
 .site-nav a:not(.nav-cta) {
   display: inline-block;
   padding: 0.5rem 0.9rem;
@@ -61,6 +92,7 @@
   font-weight: 600;
   font-size: 0.95rem;
   transition: color 0.2s ease, background-color 0.2s ease;
+  white-space: nowrap;
 }
 
 .site-nav a:not(.nav-cta):hover {
@@ -91,6 +123,12 @@
 .nav-cta {
   padding: 0.55rem 1.2rem !important;
   font-size: 0.9rem !important;
+}
+
+/* أيقونات الصفوف والأسهم تظهر في قائمة الجوال فقط */
+.nav-row-icon,
+.nav-row-chevron {
+  display: none;
 }
 
 /* زر قائمة الجوال */
@@ -153,6 +191,53 @@
   opacity: 0;
 }
 
+/* زر اللغة: كرة أرضية + لغة الهدف (EN حين تكون العربية، ع حين تكون الإنجليزية) */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 2.6rem;
+  min-height: 2.6rem;
+  padding-inline: 0.55rem;
+  color: var(--text);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.lang-toggle:hover {
+  color: var(--accent-2);
+  background: var(--panel-2);
+  border-color: var(--accent);
+}
+
+.lang-toggle svg {
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.lang-toggle-label {
+  min-width: 1.2rem;
+}
+
+/* نسخة القائمة المنسدلة: صف كامل أسفل الروابط، فوق زر الحجز المثبّت */
+.lang-toggle-menu {
+  display: none;
+  justify-content: flex-start;
+  width: auto;
+  min-height: 2.75rem;
+  margin-inline: var(--nav-gutter);
+  margin-block: 0.5rem 0;
+  padding-inline: 0.875rem;
+  font-size: 1rem;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -166,44 +251,151 @@
 }
 
 /* ===== جوال/تابلت — القائمة المنسدلة =====
- * حدّ 1460px: صف الروابط الأفقي يحتاج ~1452px بعد إضافة «رفيق الملكية» (الروابط 1204px
- * + الشعار + الفراغات + حواف الحاوية)، فينزح ويقصّ «حجز معاينة» أسفل هذا العرض.
- * أسفل هذا العرض تُستخدم القائمة المنسدلة نفسها المجرَّبة بدل إخفاء أي رابط أو تمرير أفقي.
+ * حدّ 1530px: صف الروابط الأفقي كان يحتاج ~1452px، ومع زر اللغة الجديد في الهيدر
+ * يزداد ~60px؛ أسفل هذا العرض تُستخدم القائمة المنسدلة نفسها المجرَّبة بدل إخفاء أي
+ * رابط أو تمرير أفقي. زر اللغة داخل القائمة يظهر فقط في هذا النطاق.
  */
 
-@media (max-width: 1460px) {
+@media (max-width: 1530px) {
   .nav-toggle {
     display: flex;
   }
 
+  .lang-toggle-menu {
+    display: inline-flex;
+  }
+
+  /* قائمة الجوال: لوحة بارتفاع الشاشة أسفل الهيدر، مع تمرير رأسي */
   .site-nav {
-    position: absolute;
-    top: 100%;
+    --nav-gutter: clamp(0.75rem, 4vw, 1.25rem);
+    position: fixed;
+    top: var(--header-h);
+    bottom: 0;
     inset-inline: 0;
     display: none;
-    background: rgba(14, 16, 19, 0.97);
-    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    background: var(--bg);
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
     box-shadow: var(--shadow);
+    overflow: hidden;
   }
 
   .site-nav.is-open {
+    display: flex;
+  }
+
+  .site-nav .site-nav-scroll {
     display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.75rem var(--nav-gutter) 1rem;
   }
 
-  .site-nav ul {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    padding: 0.75rem 1.25rem 1.25rem;
+  .nav-group + .nav-group {
+    margin-top: 1rem;
   }
 
-  .site-nav a:not(.nav-cta) {
-    padding: 0.85rem 0.5rem;
-    border-radius: 8px;
+  .nav-group-title {
+    display: block;
+    margin: 0 0 0.5rem;
+    padding-inline-start: 0.25rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
   }
 
-  .site-nav .nav-cta {
-    margin-top: 0.5rem;
+  .site-nav .nav-group-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav a.nav-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
     width: 100%;
+    min-height: 2.75rem;
+    padding: 0.75rem 0.875rem;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 0.95rem;
+    text-align: start;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .site-nav a.nav-row:hover {
+    background: var(--panel-2);
+  }
+
+  .site-nav a.nav-row:active {
+    background: var(--panel-2);
+    border-color: var(--accent);
+  }
+
+  .site-nav a.nav-row[aria-current='page'] {
+    color: var(--accent-2);
+    background: rgba(255, 122, 26, 0.12);
+    border-color: var(--accent);
+  }
+
+  .site-nav a.nav-row[aria-current='page']:active {
+    background: rgba(255, 122, 26, 0.2);
+  }
+
+  .nav-row-icon,
+  .nav-row-chevron {
+    display: block;
+    flex: 0 0 auto;
+  }
+
+  .nav-row-icon {
+    color: var(--accent);
+  }
+
+  .nav-row-label {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .nav-row-chevron {
+    margin-inline-start: auto;
+    color: var(--muted);
+  }
+
+  /* السهم يشير لليسار في RTL؛ في LTR يُقلب ليشير لليمين */
+  html[dir='ltr'] .nav-row-chevron {
+    transform: scaleX(-1);
+  }
+
+  /* زر الحجز المثبّت أسفل القائمة — نفس رابط #book الموجود */
+  .site-nav a.nav-cta.nav-book-sticky {
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+    margin-inline: var(--nav-gutter);
+    margin-block: 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    padding: 0.85rem 1.2rem !important;
+    font-size: 1rem !important;
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 1530px) and (prefers-reduced-motion: reduce) {
+  .site-nav a.nav-row {
+    transition: none;
   }
 }

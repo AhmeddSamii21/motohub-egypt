@@ -1,6 +1,7 @@
 import { CATALOG } from '../data/catalog'
 import { storeRequestedModel, REQUESTED_MODEL_EVENT } from '../data/requestedModel'
 import { modelHref } from '../data/modelSlug'
+import { useLang } from '../i18n/LanguageContext'
 import './FeaturedModels.css'
 
 /**
@@ -24,15 +25,17 @@ const FEATURED = FEATURED_BRANDS.flatMap((brand) => {
 })
 
 function FeaturedModels() {
+  const { t } = useLang()
   return (
     <section className="section models" id="models">
       <div className="container">
         <div className="section-head">
-          <p className="section-kicker">مختارات مميزة</p>
-          <h2 className="section-title">مختارات من كتالوج 2026</h2>
+          <p className="section-kicker">{t('featured.kicker')}</p>
+          <h2 className="section-title">{t('featured.title')}</h2>
           <p className="section-sub">
-            موديلات من كتالوج الموقع بأسعارها كما وردت في المصدر حرفيًا — والكتالوج الكامل وراء قسم
-            <a href="#catalog"> الكتالوج</a>.
+            {t('featured.subBefore')}
+            <a href="#catalog"> {t('common.catalog')}</a>
+            {t('featured.subAfter')}
           </p>
         </div>
 
@@ -42,13 +45,13 @@ function FeaturedModels() {
               <a
                 className="model-card-overlay"
                 href={modelHref(model.brand, model.name)}
-                aria-label={`تفاصيل ${model.brand} ${model.name}`}
+                aria-label={t('featured.detailsAria', { brand: model.brand, name: model.name })}
               />
               <div className="model-body">
                 <p className="model-category">{model.brand}</p>
                 <h3 className="model-name">{model.name}</h3>
                 <p className="model-price">
-                  <b>{model.price}</b> <span>ج.م</span>
+                  <b>{model.price}</b> <span>{t('common.currency')}</span>
                 </p>
               </div>
 
@@ -60,7 +63,7 @@ function FeaturedModels() {
                   window.dispatchEvent(new CustomEvent(REQUESTED_MODEL_EVENT))
                 }}
               >
-                احجز معاينة
+                {t('featured.bookViewing')}
                 <svg
                   viewBox="0 0 24 24"
                   width="15"
@@ -81,7 +84,7 @@ function FeaturedModels() {
 
         <div className="models-more">
           <a href="#catalog" className="btn btn-primary models-more-btn">
-            عرض كل الموديلات
+            {t('featured.viewAll')}
             <svg
               viewBox="0 0 24 24"
               width="16"

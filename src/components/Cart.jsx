@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLang } from '../i18n/LanguageContext'
 import { CART_EVENT, readCart, updateQty, removeItem, clearCart } from '../data/cartStore'
 import { GENERATED_BY_KEY, formatDisplayPrice } from '../data/modelDisplay'
 import { CATALOG } from '../data/catalog'
@@ -84,6 +85,7 @@ function attemptItemsLabel(attempt) {
 }
 
 function Cart() {
+  const { t } = useLang()
   const [items, setItems] = useState(() => readCart())
   const [form, setForm] = useState({ name: '', phone: '', address: '', notes: '' })
   const [notice, setNotice] = useState('')
@@ -202,11 +204,11 @@ function Cart() {
     const phone = form.phone.trim().replace(/[\s-]/g, '')
     const address = form.address.trim()
     if (!name || !phone || !address) {
-      setNotice('من فضلك أكمل: الاسم، رقم الهاتف، وعنوان التوصيل.')
+      setNotice(t('cart.validationRequired'))
       return
     }
     if (!/^0\d{10}$/.test(phone)) {
-      setNotice('رقم الهاتف غير صالح — أدخل رقم موبايل مصري مثل 01012345678.')
+      setNotice(t('cart.validationPhone'))
       return
     }
     const orderRef = generateOrderRef()
@@ -214,7 +216,7 @@ function Cart() {
     // حفظ المحاولة قبل الإرسال — إن فشل الحفظ نُكمل الإرسال لكن بلا ادعاء بأنها محفوظة
     const attempt = buildPendingAttempt(orderRef, payload)
     if (!attempt || !matchesPendingPayload(attempt, payload)) {
-      setNotice('تعذر تجهيز محاولة الإرسال — أعد المحاولة.')
+      setNotice(t('cart.attemptPrepareFailed'))
       return
     }
     setPendingAttempt(attempt)
@@ -226,7 +228,7 @@ function Cart() {
       else if (result.unknown) settleUnknown(attempt, result.error)
       else settleRejected(attempt, result.error)
     } catch {
-      settleUnknown(attempt, 'تعذر إرسال الطلب.')
+      settleUnknown(attempt, t('cart.submitFailed'))
     }
   }
 
@@ -248,7 +250,7 @@ function Cart() {
       payload.items,
     )
     if (!matchesPendingPayload(attempt, rebuilt)) {
-      setNotice('بيانات المحاولة المحفوظة غير متطابقة — لا يمكن إعادة الإرسال بأمان من هذا المتصفح.')
+      setNotice(t('cart.attemptMismatch'))
       return
     }
     setOrder({ phase: 'sending', message: '', success: null })
@@ -267,7 +269,7 @@ function Cart() {
       else if (result.unknown) settleUnknown(attempt, result.error)
       else settleRejected(attempt, result.error)
     } catch {
-      settleUnknown(attempt, 'تعذر إرسال الطلب.')
+      settleUnknown(attempt, t('cart.submitFailed'))
     }
   }
 
@@ -280,20 +282,20 @@ function Cart() {
     setOrder({ phase: 'idle', message: '', success: null })
     setNotice('')
     if (!cleared) {
-      setNotice('تعذر حذف المحاولة من تخزين المتصفح — قد تظهر مرة أخرى بعد إعادة التحميل.')
+      setNotice(t('cart.discardDeleteFailed'))
     }
   }
 
   return (
     <section className="section cart" id="cart">
       <div className="container">
-        <h2 className="cart-title">عربة الشراء</h2>
+        <h2 className="cart-title">{t('nav.cart')}</h2>
 
         {order.phase === 'success' && order.success && (
           <div className="cart-result">
             <p className="cart-result-title">
-              تم استلام طلبك ✅ مرجع الطلب: {order.success.orderRef}
-              {order.success.duplicate && ' — تنبيه: هذا المرجع وصل النظام من قبل.'}
+              {t('cart.successTitle', { orderRef: order.success.orderRef })}
+              {order.success.duplicate && t('cart.duplicateNotice')}
             </p>
             {successLines(order.success).map((line) => (
               <p key={line} className="cart-result-line">
@@ -305,7 +307,7 @@ function Cart() {
 
         {history.length > 0 && (
           <div className="cart-history">
-            <h3>طلباتك الأخيرة</h3>
+            <h3>{t('cart.historyTitle')}</h3>
             <p className="cart-history-note">{HISTORY_NOTE}</p>
             <ul className="cart-history-list">
               {history.map((record) => {
@@ -316,20 +318,23 @@ function Cart() {
                       <span className="cart-history-ref">{record.orderRef}</span>
                       <span className="cart-history-meta">
                         {recordDate && `${recordDate} · `}
-                        {record.items.map((item) => `${item.name} ×${item.qty}`).join('، ')} · الحالة:{' '}
+                        {record.items.map((item) => `${item.name} ×${item.qty}`).join('، ')} · {t('cart.statusLabel')}{' '}
                         {statusLabel(record.status) || STATUS_UNKNOWN_LABEL}
                         {record.depositRequired != null &&
-                          ` · دفعة مقدمة: ${formatAmount(record.depositRequired)} ج.م`}
+                          t('cart.historyDeposit', {
+                            amount: formatAmount(record.depositRequired),
+                            currency: t('common.currency'),
+                          })}
                       </span>
                     </div>
                     <div className="cart-history-actions">
                       <button
                         type="button"
                         className="cart-history-copy"
-                        aria-label={`نسخ مرجع الطلب ${record.orderRef}`}
+                        aria-label={t('cart.copyRefAria', { orderRef: record.orderRef })}
                         onClick={() => copyOrderRef(record.orderRef)}
                       >
-                        {copiedRef === record.orderRef ? 'تم النسخ ✓' : 'نسخ المرجع'}
+                        {copiedRef === record.orderRef ? t('cart.copiedRef') : t('cart.copyRef')}
                       </button>
                       <a
                         className="cart-history-followup"
@@ -337,7 +342,7 @@ function Cart() {
                         target="_blank"
                         rel="noreferrer"
                       >
-                        متابعة عبر واتساب
+                        {t('cart.followUpWhatsapp')}
                       </a>
                     </div>
                   </li>
@@ -349,49 +354,46 @@ function Cart() {
 
         {pendingAttempt && (
           <div className="cart-checkout cart-recovery">
-            <h3>محاولة إرسال غير مؤكدة</h3>
+            <h3>{t('cart.recoveryTitle')}</h3>
             <p className="cart-checkout-status">
-              لم يتأكد وصول الطلب السابق (<span dir="ltr">{pendingAttempt.orderRef}</span>) إلى المعرض —
-              قد يكون وصل بالفعل وسُجِّل هناك. لن نُنشئ طلبًا جديدًا حتى تُحسم هذه المحاولة.
+              {t('cart.recoveryBeforeRef')}<span dir="ltr">{pendingAttempt.orderRef}</span>{t('cart.recoveryAfterRef')}
             </p>
             <p>{RETRY_EXPLANATION}</p>
             {!attemptPersisted && (
               <p className="cart-notice">
-                تعذر حفظ هذه المحاولة على هذا المتصفح — إن أعدت تحميل الصفحة ستفقد إمكانية إعادة
-                الإرسال بالمرجع نفسه.
+                {t('cart.attemptNotPersisted')}
               </p>
             )}
-            <p className="cart-recovery-items">عناصر المحاولة: {attemptItemsLabel(pendingAttempt)}</p>
+            <p className="cart-recovery-items">{t('cart.attemptItems', { items: attemptItemsLabel(pendingAttempt) })}</p>
             {order.phase === 'sending' ? (
-              <p className="cart-checkout-status">جاري إرسال الطلب… لا تغلق الصفحة حتى تظهر النتيجة.</p>
+              <p className="cart-checkout-status">{t('cart.sendingNotice')}</p>
             ) : (
               <div className="cart-recovery-actions">
                 <button type="button" className="cart-recovery-retry" onClick={onRetryPending}>
-                  إعادة إرسال نفس الطلب
+                  {t('cart.retrySameOrder')}
                 </button>
                 <button
                   type="button"
                   className="cart-recovery-discard"
                   onClick={() => setDiscardArmed((armed) => !armed)}
                 >
-                  {discardArmed ? 'إلغاء التجاهل' : 'تجاهل المحاولة والبدء من جديد'}
+                  {discardArmed ? t('cart.cancelDiscard') : t('cart.discardAttempt')}
                 </button>
               </div>
             )}
             {discardArmed && order.phase !== 'sending' && (
               <div className="cart-recovery-confirm">
                 <p className="cart-notice">
-                  تحذير: قد يكون الطلب الأصلي وصل المعرض. تجاهل المحاولة يلغي إعادة إرسالها بالمرجع
-                  نفسه، وقد يؤدي إلى طلب مكرر إذا أنشأت طلبًا جديدًا.
+                  {t('cart.discardWarning')}
                 </p>
                 <button type="button" className="cart-recovery-discard" onClick={onDiscardPending}>
-                  تأكيد التجاهل
+                  {t('cart.confirmDiscard')}
                 </button>
               </div>
             )}
             {order.phase === 'unknown' && (
               <p className="cart-notice">
-                لم نتمكن من تأكيد وصول الطلب ({order.message}). المحاولة محفوظة في هذا المتصفح.
+                {t('cart.unknownNotice', { message: order.message })}
               </p>
             )}
             {notice && <p className="cart-notice">{notice}</p>}
@@ -400,8 +402,8 @@ function Cart() {
 
         {items.length === 0 ? (
           <div className="cart-empty">
-            <p>عربة الشراء فاضية — اختر موديل من صفحة الموديل واضغط «أضف إلى السلة».</p>
-            <a href="#catalog" className="catalog-card-cta">تصفح الكتالوج</a>
+            <p>{t('cart.empty')}</p>
+            <a href="#catalog" className="catalog-card-cta">{t('common.browseCatalog')}</a>
           </div>
         ) : (
           <>
@@ -415,21 +417,21 @@ function Cart() {
                       <span className="cart-line-brand">{item.brand}</span>
                       <span className="cart-line-name">{item.name}</span>
                       <span className="cart-line-price">
-                        {price ? price.display : '—'} <span>ج.م</span>
+                        {price ? price.display : '—'} <span>{t('common.currency')}</span>
                         {price?.needsReview && (
                           <span
                             className="catalog-card-review"
-                            title="سعر مصدره قائمة قديمة — قيد المراجعة مع المصدر"
+                            title={t('common.needsReviewTitle')}
                           >
                             *
                           </span>
                         )}
                       </span>
                     </div>
-                    <div className="cart-line-qty" aria-label="الكمية">
+                    <div className="cart-line-qty" aria-label={t('cart.qtyAria')}>
                       <button
                         type="button"
-                        aria-label="تقليل الكمية"
+                        aria-label={t('cart.qtyDecreaseAria')}
                         disabled={item.qty <= 1 || Boolean(pendingAttempt)}
                         onClick={() => updateQty(item.brand, item.name, item.qty - 1)}
                       >
@@ -438,7 +440,7 @@ function Cart() {
                       <span className="cart-line-qty-value">{item.qty}</span>
                       <button
                         type="button"
-                        aria-label="زيادة الكمية"
+                        aria-label={t('cart.qtyIncreaseAria')}
                         disabled={Boolean(pendingAttempt)}
                         onClick={() => updateQty(item.brand, item.name, item.qty + 1)}
                       >
@@ -446,7 +448,7 @@ function Cart() {
                       </button>
                     </div>
                     <div className="cart-line-total">
-                      {lineTotal != null ? formatAmount(lineTotal) : '—'} <span>ج.م</span>
+                      {lineTotal != null ? formatAmount(lineTotal) : '—'} <span>{t('common.currency')}</span>
                     </div>
                     <button
                       type="button"
@@ -454,7 +456,7 @@ function Cart() {
                       disabled={Boolean(pendingAttempt)}
                       onClick={() => removeItem(item.brand, item.name)}
                     >
-                      إزالة
+                      {t('common.remove')}
                     </button>
                   </li>
                 )
@@ -462,9 +464,11 @@ function Cart() {
             </ul>
 
             <div className="cart-summary">
-              <span className="cart-summary-count">عدد القطع: {items.reduce((sum, item) => sum + item.qty, 0)}</span>
+              <span className="cart-summary-count">
+                {t('cart.pieceCount', { count: items.reduce((sum, item) => sum + item.qty, 0) })}
+              </span>
               <span className="cart-summary-total">
-                الإجمالي التقريبي: {formatAmount(subtotal)} <span>ج.م</span>
+                {t('cart.approxTotal', { amount: formatAmount(subtotal) })} <span>{t('common.currency')}</span>
               </span>
               <button
                 type="button"
@@ -472,52 +476,47 @@ function Cart() {
                 disabled={Boolean(pendingAttempt)}
                 onClick={clearCart}
               >
-                تفريغ السلة
+                {t('cart.clear')}
               </button>
               <p className="cart-summary-note">
-                الإجمالي إرشادي فقط بالأسعار المعروضة بالموقع حاليًا — التوفر والسعر النهائي يتأكدون مع المعرض.
+                {t('cart.summaryNote')}
               </p>
             </div>
 
             {!pendingAttempt && (
               <form className="cart-checkout" onSubmit={onSubmit}>
-              <h3>بيانات التسليم</h3>
+              <h3>{t('cart.deliveryTitle')}</h3>
               <p className="cart-checkout-status">
-                عند الإرسال يُسجَّل طلبك في نظام طلبات المعرض، وتظهر في تأكيد الطلب الحالة التي يرجعها
-                النظام فعليًا. لا دفع إلكتروني عبر الموقع، والسعر النهائي والتوفر ورسوم التوصيل
-                يتأكدون مع المعرض، والمتبقي يُسدَّد عند التسليم.
+                {t('cart.checkoutStatus')}
               </p>
               <label>
-                الاسم
+                {t('cart.nameLabel')}
                 <input type="text" value={form.name} onChange={onChange('name')} />
               </label>
               <label>
-                رقم الهاتف
+                {t('cart.phoneLabel')}
                 <input type="tel" value={form.phone} onChange={onChange('phone')} />
               </label>
               <label>
-                منطقة / عنوان التوصيل
+                {t('cart.addressLabel')}
                 <input type="text" value={form.address} onChange={onChange('address')} />
               </label>
               <label>
-                ملاحظات (اختياري)
+                {t('cart.notesLabel')}
                 <textarea rows="2" value={form.notes} onChange={onChange('notes')} />
               </label>
               <button type="submit" disabled={order.phase === 'sending'}>
-                {order.phase === 'sending' ? 'جاري إرسال الطلب…' : 'إتمام الطلب'}
+                {order.phase === 'sending' ? t('cart.sendingButton') : t('cart.submitOrder')}
               </button>
               {notice && <p className="cart-notice">{notice}</p>}
               {order.phase === 'error' && (
-                <p className="cart-notice">لم يتم حفظ الطلب: {order.message}</p>
+                <p className="cart-notice">{t('cart.errorNotice', { message: order.message })}</p>
               )}
               </form>
             )}
 
             <p className="cart-policy">
-              ملاحظة مهمة: إرسال الطلب لا يعتبر تأكيدًا للتوفر أو السعر النهائي. المعرض يراجع طلبك أصلًا:
-              التوفر، السعر النهائي، ورسوم التوصيل (تُحدَّد بعد مراجعة عنوانك). الدفعة المقدمة ثابتة
-              للطلب كله (5,000 ج.م) ولا تُحصَّل إلكترونيًا — تُدفع عند تأكيد المعرض، والمتبقي
-              يُحدَّد بعد المراجعة ويُسدَّد عند التسليم.
+              {t('cart.policyNote', { deposit: '5,000', currency: t('common.currency') })}
             </p>
           </>
         )}

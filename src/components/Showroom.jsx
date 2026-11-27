@@ -1,3 +1,4 @@
+import { useLang } from '../i18n/LanguageContext'
 import { WHATSAPP_NUMBER } from '../data/contact'
 import { LAST_RECORDED_PRICE_NOTE } from '../data/generatedStock'
 import './Showroom.css'
@@ -19,25 +20,26 @@ const SHOWROOM_WHATSAPP_HREF = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeUR
 )}`
 
 function Showroom() {
+  const { t } = useLang()
+  // نص المخزون المُولَّد يُعرض كما هو في مصدره؛ نُترجمه وقت العرض فقط دون تعديل البيانات
+  const lastPriceNote =
+    LAST_RECORDED_PRICE_NOTE === 'ده آخر سعر مسجل، يُرجى التواصل مع الفرع للتأكد من التوفر والسعر الحالي'
+      ? t('model.lastPriceNote')
+      : LAST_RECORDED_PRICE_NOTE
+
   return (
     <section className="section showroom" id="showroom-model">
       <div className="container">
         <div className="section-head">
-          <p className="section-kicker">عن المعرض</p>
-          <h2 className="section-title">MotoHub Egypt — معرض الموتوسيكلات</h2>
-          <p className="section-sub">
-            كل ما تحتاج معرفته قبل الزيارة أو الطلب: التواصل، خطوات الشراء، وسياسة الأسعار —
-            التفاصيل المضمّنة هنا مأخوذة من قنوات المعرض المعتمدة فقط.
-          </p>
+          <p className="section-kicker">{t('footer.about')}</p>
+          <h2 className="section-title">{t('about.title')}</h2>
+          <p className="section-sub">{t('about.sub')}</p>
         </div>
 
         <div className="showroom-grid">
           <div className="showroom-card">
-            <h3>تواصل معنا</h3>
-            <p className="showroom-text">
-              أسرع قناة للرد هي واتساب المعرض المعتمد — للاستفسار عن أي موديل أو التوفر أو
-              موعد زيارة.
-            </p>
+            <h3>{t('about.contactTitle')}</h3>
+            <p className="showroom-text">{t('about.contactText')}</p>
             <div className="showroom-actions">
               <a
                 className="showroom-whatsapp"
@@ -48,67 +50,60 @@ function Showroom() {
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
                   <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
                 </svg>
-                استفسر عبر واتساب
+                {t('about.whatsappInquiry')}
               </a>
               <a className="catalog-card-cta" href="#book">
-                احجز معاينة
+                {t('common.bookViewing')}
               </a>
             </div>
           </div>
 
           <div className="showroom-card">
-            <h3>كيف تشتري من المعرض</h3>
+            <h3>{t('about.howToBuyTitle')}</h3>
             <ol className="showroom-steps">
-              <li>تصفّح الكتالوج واختر موديلك — يمكنك حساب الأقساط والتشغيل قبل القرار.</li>
-              <li>أضف الموديلات إلى عربة الشراء وأكمل بياناتك لإرسال الطلب.</li>
-              <li>الطلب يصل المعرض بحالة «قيد المراجعة» — إرسال الطلب ليس تأكيد شراء.</li>
-              <li>الدفعة المقدمة المطلوبة ثابتة: 5,000 ج.م لكل طلب، تُدفع عند تأكيد المعرض (غير محصّلة إلكترونيًا).</li>
-              <li>يراجع المعرض التوفر والسعر النهائي ورسوم التوصيل (بعد مراجعة العنوان)، والباقي يُدفع عند التسليم.</li>
+              <li>{t('about.stepBrowse')}</li>
+              <li>{t('about.stepAdd')}</li>
+              <li>{t('about.stepReview')}</li>
+              <li>{t('about.stepDeposit', { deposit: '5,000', currency: t('common.currency') })}</li>
+              <li>{t('about.stepBalance')}</li>
             </ol>
           </div>
 
           <div className="showroom-card">
-            <h3>سياسة الأسعار</h3>
+            <h3>{t('about.pricePolicyTitle')}</h3>
             <ul className="showroom-list">
-              <li>الأسعار المعروضة كما تظهر الآن من آخر مزامنة مع ملف المعرض.</li>
-              <li>الموديلات المعلَّمة بـ * أسعارها مرجعية من قائمة قديمة — قيد المراجعة مع المصدر.</li>
-              <li>الموديلات بلا سجل حجز حديث تعرض التنبيه: «{LAST_RECORDED_PRICE_NOTE}».</li>
-              <li>مقارنة تغيّرات الأسعار المُتحقَّقة متاحة في صفحة «تحديثات الأسعار».</li>
+              <li>{t('about.priceCurrent')}</li>
+              <li>{t('about.priceStar')}</li>
+              <li>{t('about.priceLastRecorded', { note: lastPriceNote })}</li>
+              <li>{t('about.priceUpdates', { updates: t('nav.updates') })}</li>
             </ul>
           </div>
 
           <div className="showroom-card showroom-missing">
-            <h3>بيانات بانتظار تأكيد المعرض</h3>
-            <p className="showroom-text">
-              نعرض في هذه الصفحة ما ثبت من قنوات المعرض المعتمدة فقط. التفاصيل التالية لم
-              تُعتمد بعد، وستُضاف فور تأكيدها من إدارة المعرض — ويمكن الاستفسار عنها مباشرة
-              عبر واتساب.
-            </p>
+            <h3>{t('about.pendingTitle')}</h3>
+            <p className="showroom-text">{t('about.pendingText')}</p>
             <ul className="showroom-list showroom-pending-list">
               <li>
-                <span>عنوان المعرض ورابط الخريطة</span>
-                <span className="showroom-pending-tag">بانتظار التأكيد</span>
+                <span>{t('about.pendingAddress')}</span>
+                <span className="showroom-pending-tag">{t('about.pendingTag')}</span>
               </li>
               <li>
-                <span>أوقات العمل</span>
-                <span className="showroom-pending-tag">بانتظار التأكيد</span>
+                <span>{t('about.pendingHours')}</span>
+                <span className="showroom-pending-tag">{t('about.pendingTag')}</span>
               </li>
               <li>
-                <span>رقم هاتف أو بريد إلكتروني إضافي</span>
-                <span className="showroom-pending-tag">بانتظار التأكيد</span>
+                <span>{t('about.pendingContact')}</span>
+                <span className="showroom-pending-tag">{t('about.pendingTag')}</span>
               </li>
               <li>
-                <span>خدمات ما بعد البيع (الضمان والصيانة)</span>
-                <span className="showroom-pending-tag">بانتظار التأكيد</span>
+                <span>{t('about.pendingAfterSales')}</span>
+                <span className="showroom-pending-tag">{t('about.pendingTag')}</span>
               </li>
             </ul>
           </div>
         </div>
 
-        <p className="showroom-disclaimer">
-          هذا الموقع بورتفوليو لأغراض العرض فقط — الأسعار والبيانات كما وردت في مصادر المعرض
-          المنشورة، والتأكيد النهائي من المعرض.
-        </p>
+        <p className="showroom-disclaimer">{t('about.disclaimer')}</p>
       </div>
     </section>
   )

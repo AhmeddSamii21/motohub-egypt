@@ -40,7 +40,7 @@
 .finder-field select {
   padding: 0.55rem 0.7rem;
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 1rem; /* 16px — يمنع تكبير iOS Safari عند التركيز */
   color: var(--text);
   background: var(--bg-2);
   border: 1px solid var(--line);

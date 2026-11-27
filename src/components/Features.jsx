@@ -1,5 +1,14 @@
 import { FEATURES } from '../data/content'
+import { useLang } from '../i18n/LanguageContext'
 import './Features.css'
+
+// مفردات البطاقات الأربع في i18n — ملف البيانات content.js يبقى كما هو.
+const COPY_PREFIX = {
+  warranty: 'warranty',
+  maintenance: 'maintenance',
+  parts: 'parts',
+  'test-ride': 'testRide',
+}
 
 const ICONS = {
   warranty: (
@@ -29,15 +38,14 @@ const ICONS = {
 }
 
 function Features() {
+  const { t } = useLang()
   return (
     <section className="section features" id="features">
       <div className="container">
         <div className="section-head">
-          <p className="section-kicker">لماذا MotoHub؟</p>
-          <h2 className="section-title">خدمات ما بعد البيع — محتوى توضيحي</h2>
-          <p className="section-sub">
-            نماذج توضيحية لميزات خدمات بعد البيع — عرض تجريبي بدون خدمات فعلية.
-          </p>
+          <p className="section-kicker">{t('features.kicker')}</p>
+          <h2 className="section-title">{t('features.title')}</h2>
+          <p className="section-sub">{t('features.sub')}</p>
         </div>
 
         <ul className="features-grid">
@@ -46,8 +54,8 @@ function Features() {
               <span className="feature-icon" aria-hidden="true">
                 {ICONS[feature.id]}
               </span>
-              <h3 className="feature-title">{feature.title}</h3>
-              <p className="feature-text">{feature.text}</p>
+              <h3 className="feature-title">{t(`features.${COPY_PREFIX[feature.id]}Title`)}</h3>
+              <p className="feature-text">{t(`features.${COPY_PREFIX[feature.id]}Text`)}</p>
             </li>
           ))}
         </ul>

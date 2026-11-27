@@ -10,6 +10,7 @@ import {
 } from '../data/shortlistStore'
 import { GENERATED_BY_KEY, formatDisplayPrice } from '../data/modelDisplay'
 import { AVAILABILITY_NOTE, LAST_RECORDED_PRICE_NOTE } from '../data/generatedStock'
+import { useLang } from '../i18n/LanguageContext'
 import './ShortlistShare.css'
 
 /**
@@ -19,6 +20,7 @@ import './ShortlistShare.css'
  - يوصل مشاركة القائمة عبر رابط واحد
  */
 function ShortlistShare() {
+  const { t } = useLang()
   const [keys, setKeys] = useState(readShortlistKeys())
   // رابط المشاركة مشتق مباشرة من المفاتيح عند كل رندر — بلا حالة ولا أثر جانبي إضافي
   const encodedKeys = keys.length > 0 ? encodeShortlistForUrl(keys) : ''
@@ -53,12 +55,12 @@ function ShortlistShare() {
     if (!shareUrl) return
     
     navigator.clipboard.writeText(shareUrl).then(() => {
-      setShareMsg('تم نسخ الرابط ✓')
+      setShareMsg(t('common.copied'))
       setShareFailed(false)
       window.setTimeout(() => setShareMsg(''), 2000)
     }).catch(() => {
       setShareFailed(true)
-      setShareMsg('تعذّر نسخ الرابط')
+      setShareMsg(t('common.copyFailed'))
     })
   }
 
@@ -71,8 +73,8 @@ function ShortlistShare() {
       return
     }
     
-    const title = 'قائمة موديلات MotoHub Egypt'
-    const text = `قائمة موديلات MotoHub Egypt المختارة`
+    const title = t('share.nativeTitle')
+    const text = t('share.nativeText')
     
     // Try native sharing first
     if (navigator.share) {
@@ -83,14 +85,14 @@ function ShortlistShare() {
       }).then(() => {
         // مشاركة أصلية ناجحة — رسالة مشاركة لا رسالة نسخ
         setShareFailed(false)
-        setShareMsg('تمت المشاركة ✓')
+        setShareMsg(t('common.shared'))
         window.setTimeout(() => setShareMsg(''), 2000)
       }).catch((error) => {
         // إلغاء المستخدم (AbortError): بلا نسخ وبلا رسالة وبلا خطأ
         if (error && error.name === 'AbortError') return
         // فشل حقيقي: رسالة فاشلة صادقة، وبلا نسخ تلقائي — النسخ بقرار المستخدم
         setShareFailed(true)
-        setShareMsg('تعذّرت المشاركة — يمكنك نسخ الرابط')
+        setShareMsg(t('common.shareFailed'))
       })
     } else {
       // لا مشاركة أصلية: نسخ إلى الحافظة (البديل القائم) مع رسالة صادقة
@@ -103,10 +105,10 @@ function ShortlistShare() {
   if (models.length === 0) {
     return (
       <div className="shortlist-share">
-        <h2>قائمة الموديلات القابلة للمشاركة</h2>
-        <p>لا يوجد موديلات في القائمة بعد.</p>
+        <h2>{t('nav.shortlist')}</h2>
+        <p>{t('share.emptyTitle')}</p>
         <p>
-          من صفحة <a href="#catalog">الكتالوج</a>، يمكنك اختيار الموديلات التي تريد مشاركتها.
+          {t('share.emptyBefore')}<a href="#catalog">{t('common.catalog')}</a>{t('share.emptyAfter')}
         </p>
       </div>
     )
@@ -114,20 +116,25 @@ function ShortlistShare() {
 
   return (
     <div className="shortlist-share">
-      <h2>قائمة الموديلات القابلة للمشاركة</h2>
-      <p className="shortlist-count">اخترت {models.length} موديل{models.length > 1 ? 'ات' : ''} (الحد الأقصى {SHORTLIST_LIMIT})</p>
+      <h2>{t('nav.shortlist')}</h2>
+      <p className="shortlist-count">
+        {models.length === 1
+          ? t('share.countOne', { limit: SHORTLIST_LIMIT })
+          : t('share.countMany', { count: models.length, limit: SHORTLIST_LIMIT })}
+      </p>
       
       <div className="shortlist-models">
         {models.map((model) => {
           const info = GENERATED_BY_KEY.get(model.key)
-          const availability = info && info.stockUnits > 0 ? AVAILABILITY_NOTE : LAST_RECORDED_PRICE_NOTE
+          const noteKey = info && info.stockUnits > 0 ? AVAILABILITY_NOTE : LAST_RECORDED_PRICE_NOTE
+          const availability = noteKey === AVAILABILITY_NOTE ? t('model.available') : t('model.lastPriceNote')
           
           return (
             <div key={model.key} className="shortlist-model">
               <div className="shortlist-model-info">
                 <h3>{model.brand} {model.name}</h3>
                 <p className="shortlist-model-price">
-                  <b>{formatDisplayPrice(info ? info.price : model.price, info && info.source)}</b> <span>ج.م</span>
+                  <b>{formatDisplayPrice(info ? info.price : model.price, info && info.source)}</b> <span>{t('common.currency')}</span>
                 </p>
                 <p className="shortlist-model-availability">{availability}</p>
               </div>
@@ -135,7 +142,7 @@ function ShortlistShare() {
                 type="button"
                 className="shortlist-model-remove"
                 onClick={() => toggleModel(model.key)}
-                aria-label={`إزالة ${model.brand} ${model.name} من القائمة`}
+                aria-label={t('share.removeAria', { brand: model.brand, name: model.name })}
               >
                 ×
               </button>
@@ -150,7 +157,7 @@ function ShortlistShare() {
           className={`btn btn-primary ${shareFailed ? 'show-copy' : ''}`}
           onClick={shareShortlist}
         >
-          {shareFailed ? 'نسخ الرابط' : 'شارك القائمة'}
+          {shareFailed ? t('share.copyLink') : t('share.shareList')}
         </button>
         
         {shareUrl && (
@@ -160,15 +167,15 @@ function ShortlistShare() {
               value={shareUrl} 
               readOnly 
               onClick={(e) => e.target.select()}
-              aria-label="رابط المشاركة"
+              aria-label={t('share.linkAria')}
             />
             <button 
               type="button" 
               className="btn btn-secondary"
               onClick={copyLink}
-              aria-label="نسخ الرابط"
+              aria-label={t('share.copyLink')}
             >
-              نسخ
+              {t('share.copy')}
             </button>
           </div>
         )}
@@ -186,10 +193,10 @@ function ShortlistShare() {
           className={`btn ${showConfirmClear ? 'btn-danger confirm' : 'btn-ghost'}`}
           onClick={handleClear}
         >
-          {showConfirmClear ? 'تأكيد المسح' : 'مسح القائمة'}
+          {showConfirmClear ? t('share.confirmClear') : t('share.clearList')}
         </button>
         {showConfirmClear && !shareFailed && (
-          <p className="shortlist-confirm">اضغط مرة أخرى للتأكيد</p>
+          <p className="shortlist-confirm">{t('explore.confirmClear')}</p>
         )}
       </div>
     </div>

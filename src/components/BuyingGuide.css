@@ -169,13 +169,14 @@
 
 .guide-faq-search {
   width: 100%;
+  min-width: 0;
   padding: 0.6rem 0.9rem;
   color: var(--text);
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem; /* 16px — يمنع تكبير iOS Safari عند التركيز */
 }
 
 .guide-faq-search:focus-visible,
@@ -322,5 +323,53 @@
 
   .guide-contact-actions .btn {
     text-align: center;
+  }
+}
+
+/* ===== معجم مواصفات سريع — شبكة البطاقات نفسها بعمودين (عمود في الموبايل) ===== */
+
+.guide-glossary {
+  margin-top: 2rem;
+}
+
+.guide-glossary-intro {
+  margin: 0.5rem 0 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.guide-glossary-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.guide-glossary-item {
+  min-width: 0;
+}
+
+.guide-glossary-term {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.guide-glossary-units {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 720px) {
+  .guide-glossary-grid {
+    grid-template-columns: 1fr;
   }
 }

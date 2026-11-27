@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useLang } from '../i18n/LanguageContext'
 import { CATALOG } from '../data/catalog'
 import { buildDiscoveryModels, TYPE_VALUES } from '../data/catalogDiscovery'
 import { buildBudgetPlan, closestOptions } from '../data/budgetPlanner'
@@ -22,7 +23,22 @@ const formatEGP = (value) => value.toLocaleString('en-US')
 
 const DISCOVERY_MODELS = buildDiscoveryModels()
 
+// أخطاء budgetPlanner.js (منطق صرف) تُرجم عند العرض دون تعديل المنطق.
+const BUDGET_ERROR_KEYS = {
+  'أدخل ميزانيتك المتاحة بالجنيه المصري': 'budget.error.budgetMissing',
+  'الميزانية لا تقبل قيمة سالبة': 'budget.error.budgetNegative',
+  'أدخل ميزانية أكبر من صفر لعرض الموديلات': 'budget.error.budgetZero',
+  'أدخل مبلغ الادخار الشهري بالجنيه أو اتركه فارغًا': 'budget.error.savingMissing',
+  'الادخار الشهري لا يقبل قيمة سالبة': 'budget.error.savingNegative',
+}
+
+const translateBudgetError = (message, t) => {
+  const key = BUDGET_ERROR_KEYS[message]
+  return key ? t(key) : message
+}
+
 function BudgetModelCard({ item, mode, fav, compared, compareDisabled, onToggleFav, onToggleCompare }) {
+  const { t } = useLang()
   const info = GENERATED_BY_KEY.get(item.key)
   const priceDisplay = formatDisplayPrice(
     String(item.numericPrice),
@@ -30,31 +46,31 @@ function BudgetModelCard({ item, mode, fav, compared, compareDisabled, onToggleF
   )
   return (
     <li className="budget-card" data-card-brand={item.brand}>
-      <a className="budget-card-overlay" href={modelHref(item.brand, item.name)} aria-label={`تفاصيل ${item.brand} ${item.name}`} />
+      <a className="budget-card-overlay" href={modelHref(item.brand, item.name)} aria-label={t('featured.detailsAria', { brand: item.brand, name: item.name })} />
       <div className="budget-card-top">
         <p className="budget-card-brand">{item.brand}</p>
         {item.needsReview && (
-          <span className="budget-card-review" title="سعر مصدره قائمة قديمة — قيد المراجعة مع المصدر">*</span>
+          <span className="budget-card-review" title={t('common.needsReviewTitle')}>*</span>
         )}
       </div>
       <h4 className="budget-card-name">{item.name}</h4>
       <p className="budget-card-price">
-        <b>{priceDisplay}</b> <span>ج.م</span>
+        <b>{priceDisplay}</b> <span>{t('common.currency')}</span>
       </p>
       {mode === 'fit' ? (
         <p className="budget-card-remaining">
-          يتبقى من ميزانيتك <b dir="ltr">{formatEGP(item.remainingBudget)}</b> ج.م
+          {t('budget.remainingLine', { amount: formatEGP(item.remainingBudget), currency: t('common.currency') })}
         </p>
       ) : (
         <p className="budget-card-over">
-          يتجاوز ميزانيتك بـ <b dir="ltr">{formatEGP(item.overBudget)}</b> ج.م
+          {t('budget.overLine', { amount: formatEGP(item.overBudget), currency: t('common.currency') })}
           {item.estimatedMonths != null && (
-            <> — تقريبًا <b dir="ltr">{formatEGP(item.estimatedMonths)}</b> شهر ادخار</>
+            <>{t('budget.savingMonthsPart', { months: formatEGP(item.estimatedMonths) })}</>
           )}
         </p>
       )}
       <div className="budget-card-actions">
-        <a href={modelHref(item.brand, item.name)} className="budget-card-link">التفاصيل</a>
+        <a href={modelHref(item.brand, item.name)} className="budget-card-link">{t('common.details')}</a>
         <button
           type="button"
           className={`budget-card-compare ${compared ? 'is-selected' : ''}`}
@@ -62,14 +78,16 @@ function BudgetModelCard({ item, mode, fav, compared, compareDisabled, onToggleF
           disabled={compareDisabled && !compared}
           onClick={() => onToggleCompare(item.key)}
         >
-          قارن
+          {t('budget.compare')}
         </button>
         <button
           type="button"
           className={`budget-card-fav ${fav ? 'is-active' : ''}`}
           aria-pressed={fav}
-          aria-label={fav ? `إزالة ${item.brand} ${item.name} من المفضلة` : `إضافة ${item.brand} ${item.name} إلى المفضلة`}
-          title={fav ? 'في المفضلة' : 'أضف إلى المفضلة'}
+          aria-label={fav
+            ? t('budget.favRemoveAria', { brand: item.brand, name: item.name })
+            : t('budget.favAddAria', { brand: item.brand, name: item.name })}
+          title={fav ? t('budget.favInTitle') : t('budget.favAddTitle')}
           onClick={() => onToggleFav(item.brand, item.name)}
         >
           <svg viewBox="0 0 24 24" width="14" height="14" fill={fav ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -82,6 +100,7 @@ function BudgetModelCard({ item, mode, fav, compared, compareDisabled, onToggleF
 }
 
 function BudgetPlanner() {
+  const { t } = useLang()
   const [budget, setBudget] = useState('')
   const [monthlySaving, setMonthlySaving] = useState('')
   const [brand, setBrand] = useState(ALL_BRANDS)
@@ -127,19 +146,16 @@ function BudgetPlanner() {
     <section className="section budget" id="budget-planner">
       <div className="container">
         <div className="section-head">
-          <p className="section-kicker">مخطط الميزانية</p>
-          <h2 className="section-title">مع ميزانيتي، أقدر أشتري أنهي موتوسيكل؟</h2>
-          <p className="section-sub">
-            أدخل ميزانيتك المتاحة لترى كل الموديلات التي تتسع لأسعارها الحالية المنشورة — وإن لم
-            تتسع أي موديلات، نعرض أقرب الخيارات مع المبلغ الزائد بصراحة، بلا ادعاء أنها داخل ميزانيتك.
-          </p>
+          <p className="section-kicker">{t('nav.budget')}</p>
+          <h2 className="section-title">{t('budget.title')}</h2>
+          <p className="section-sub">{t('budget.sub')}</p>
         </div>
 
         <div className="budget-panel">
           <div className="budget-controls">
             <div className="budget-field">
               <label className="budget-label" htmlFor="budget-amount">
-                ميزانيتك المتاحة (ج.م)
+                {t('budget.budgetLabel', { currency: t('common.currency') })}
               </label>
               <input
                 id="budget-amount"
@@ -147,7 +163,7 @@ function BudgetPlanner() {
                 type="text"
                 inputMode="numeric"
                 dir="ltr"
-                placeholder="مثال: 80000"
+                placeholder={t('budget.budgetPlaceholder')}
                 value={budget}
                 onChange={(event) => setBudget(onlyDigits(event.target.value))}
               />
@@ -155,7 +171,7 @@ function BudgetPlanner() {
 
             <div className="budget-field">
               <label className="budget-label" htmlFor="budget-saving">
-                ادخار شهري إضافي (ج.م) — اختياري
+                {t('budget.savingLabel', { currency: t('common.currency') })}
               </label>
               <input
                 id="budget-saving"
@@ -163,19 +179,16 @@ function BudgetPlanner() {
                 type="text"
                 inputMode="numeric"
                 dir="ltr"
-                placeholder="مثال: 3000"
+                placeholder={t('budget.savingPlaceholder')}
                 value={monthlySaving}
                 onChange={(event) => setMonthlySaving(onlyDigits(event.target.value))}
               />
-              <p className="budget-hint">
-                يساعدك على رؤية الموديلات القريبة من ميزانيتك وعدد أشهر الادخار التقريبية للوصول
-                إليها — تقدير تخطيطي من أرقامك أنت.
-              </p>
+              <p className="budget-hint">{t('budget.savingHint')}</p>
             </div>
 
             <div className="budget-field">
               <label className="budget-label" htmlFor="budget-brand">
-                الماركة
+                {t('budget.brandLabel')}
               </label>
               <select
                 id="budget-brand"
@@ -183,7 +196,7 @@ function BudgetPlanner() {
                 value={brand}
                 onChange={(event) => setBrand(event.target.value)}
               >
-                <option value={ALL_BRANDS}>كل الماركات</option>
+                <option value={ALL_BRANDS}>{t('budget.allBrands')}</option>
                 {CATALOG.map((group) => (
                   <option key={group.brand} value={group.brand}>
                     {group.brand}
@@ -194,7 +207,7 @@ function BudgetPlanner() {
 
             <div className="budget-field">
               <span className="budget-label" id="budget-type-label">
-                نوع المركبة
+                {t('budget.typeLabel')}
               </span>
               <div className="budget-chips" role="group" aria-labelledby="budget-type-label">
                 <button
@@ -203,7 +216,7 @@ function BudgetPlanner() {
                   aria-pressed={types.length === 0}
                   onClick={() => setTypes([])}
                 >
-                  كل الأنواع
+                  {t('budget.allTypes')}
                 </button>
                 {TYPE_VALUES.map((type) => (
                   <button
@@ -224,20 +237,22 @@ function BudgetPlanner() {
 
           <div className="budget-result" aria-live="polite">
             {!plan.ok ? (
-              <p className="budget-hint">{plan.error}</p>
+              <p className="budget-hint">{translateBudgetError(plan.error, t)}</p>
             ) : (
               <>
                 <p className="budget-summary">
                   {plan.affordable.length > 0 ? (
                     <>
-                      <b>{plan.affordable.length}</b> موديل ضمن ميزانيتك
-                      {plan.monthlySaving > 0 && <> + <b>{plan.closeOptions.length}</b> قريب منها بالادخار</>}
+                      {t('budget.summaryAffordable', { count: plan.affordable.length })}
+                      {plan.monthlySaving > 0 && (
+                        <> {t('budget.summaryClose', { count: plan.closeOptions.length })}</>
+                      )}
                     </>
                   ) : (
-                    <>لا يوجد موديل مُسعَّر ضمن هذه الميزانية بعد الفلاتر</>
+                    t('budget.summaryNoMatch')
                   )}
                   {plan.missingPriceCount > 0 && (
-                    <> · {plan.missingPriceCount} موديل بلا سعر منشور لم يُحسب</>
+                    <> {t('budget.summaryMissing', { count: plan.missingPriceCount })}</>
                   )}
                 </p>
 
@@ -260,7 +275,7 @@ function BudgetPlanner() {
 
                 {plan.closeOptions.length > 0 && (
                   <>
-                    <h3 className="budget-subhead">قريبة من ميزانيتك — غير مُدرجة ضمنها</h3>
+                    <h3 className="budget-subhead">{t('budget.subheadClose')}</h3>
                     <ul className="budget-grid">
                       {plan.closeOptions.map((item) => (
                         <BudgetModelCard
@@ -280,7 +295,7 @@ function BudgetPlanner() {
 
                 {plan.affordable.length === 0 && closest.length > 0 && (
                   <>
-                    <h3 className="budget-subhead">أقرب الخيارات المتاحة — أسعارها أعلى من ميزانيتك</h3>
+                    <h3 className="budget-subhead">{t('budget.subheadNearest')}</h3>
                     <ul className="budget-grid">
                       {closest.map((item) => (
                         <BudgetModelCard
@@ -302,11 +317,7 @@ function BudgetPlanner() {
           </div>
         </div>
 
-        <p className="budget-disclaimer">
-          الأسعار المعروضة هي الأسعار الحالية المنشورة بالموقع (من قائمة الأسعار وسجلات المخزون
-          المُزامَنة) — التأكيد النهائي للسعر والتوفر يتم مع المعرض. الموديلات بلا سعر منشور لا
-          تُفترض أسعارها ولا تُدرَج ضمن المطابقة.
-        </p>
+        <p className="budget-disclaimer">{t('budget.disclaimer')}</p>
       </div>
     </section>
   )

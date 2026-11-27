@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { addService, removeService, updateService } from '../data/garageStore'
 import { formatAmount, formatDate, sortServices, sumServiceCosts, todayISO } from '../data/garageStats'
+import { useLang } from '../i18n/LanguageContext'
 
 /**
  * سجل الخدمات — سجل شخصي أنشأه العميل، وليس سجلًا رسميًا من المعرض.
@@ -26,6 +27,7 @@ function ServiceHistory({ vehicle, garage }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [confirmId, setConfirmId] = useState('')
+  const { t } = useLang()
 
   const services = sortServices(garage.services.filter((service) => service.vehicleKey === vehicle.vehicleKey))
   const totals = sumServiceCosts(services)
@@ -50,7 +52,7 @@ function ServiceHistory({ vehicle, garage }) {
       return
     }
     setError('')
-    setNotice(editingId ? 'تم تحديث سجل الخدمة.' : 'تمت إضافة سجل الخدمة.')
+    setNotice(editingId ? t('companion.service.updated') : t('companion.service.added'))
     resetForm()
   }
 
@@ -76,27 +78,24 @@ function ServiceHistory({ vehicle, garage }) {
       return
     }
     if (editingId === serviceId) resetForm()
-    setNotice('تم حذف سجل الخدمة.')
+    setNotice(t('companion.service.deleted'))
   }
 
   return (
     <section className="garage-section" aria-labelledby="garage-services-title">
       <div className="garage-section-head">
         <h3 className="garage-subhead" id="garage-services-title">
-          سجل الخدمات
+          {t('companion.tabs.services')}
         </h3>
-        <p className="garage-hint">
-          سجّل الصيانات والإصلاحات المكتملة. هذا سجل شخصي على جهازك — وليس سجلًا رسميًا من المعرض
-          أو مركز الخدمة.
-        </p>
+        <p className="garage-hint">{t('companion.service.sub')}</p>
       </div>
 
       <form className="garage-form" onSubmit={submit} noValidate>
-        <h4 className="garage-form-title">{editingId ? 'تعديل سجل خدمة' : 'إضافة سجل خدمة'}</h4>
+        <h4 className="garage-form-title">{editingId ? t('companion.service.editTitle') : t('companion.service.newTitle')}</h4>
         <div className="garage-form-grid">
           <div className="garage-field">
             <label className="garage-label" htmlFor="service-date">
-              تاريخ الخدمة
+              {t('companion.service.date')}
             </label>
             <input
               id="service-date"
@@ -109,7 +108,7 @@ function ServiceHistory({ vehicle, garage }) {
           </div>
           <div className="garage-field">
             <label className="garage-label" htmlFor="service-odometer">
-              قراءة العداد (كم)
+              {t('companion.service.odometer')}
             </label>
             <input
               id="service-odometer"
@@ -118,13 +117,13 @@ function ServiceHistory({ vehicle, garage }) {
               inputMode="numeric"
               value={form.odometer}
               onChange={setNumberField('odometer')}
-              placeholder="مثال: 4500"
+              placeholder={t('companion.placeholderExample', { value: 4500 })}
               required
             />
           </div>
           <div className="garage-field">
             <label className="garage-label" htmlFor="service-type">
-              نوع الخدمة
+              {t('companion.service.type')}
             </label>
             <select
               id="service-type"
@@ -141,7 +140,7 @@ function ServiceHistory({ vehicle, garage }) {
           </div>
           <div className="garage-field">
             <label className="garage-label" htmlFor="service-cost">
-              التكلفة (ج.م، اختياري)
+              {t('companion.service.costOptional', { currency: t('common.currency') })}
             </label>
             <input
               id="service-cost"
@@ -150,12 +149,12 @@ function ServiceHistory({ vehicle, garage }) {
               inputMode="decimal"
               value={form.cost}
               onChange={setField('cost')}
-              placeholder="مثال: 350"
+              placeholder={t('companion.placeholderExample', { value: 350 })}
             />
           </div>
           <div className="garage-field garage-field-wide">
             <label className="garage-label" htmlFor="service-description">
-              وصف الخدمة
+              {t('companion.service.description')}
             </label>
             <input
               id="service-description"
@@ -163,14 +162,14 @@ function ServiceHistory({ vehicle, garage }) {
               type="text"
               value={form.description}
               onChange={setField('description')}
-              placeholder="مثال: تغيير زيت وفلتر"
+              placeholder={t('companion.service.descriptionPlaceholder')}
               maxLength={1000}
               required
             />
           </div>
           <div className="garage-field garage-field-wide">
             <label className="garage-label" htmlFor="service-notes">
-              ملاحظات (اختياري)
+              {t('companion.form.notesOptional')}
             </label>
             <textarea
               id="service-notes"
@@ -196,11 +195,11 @@ function ServiceHistory({ vehicle, garage }) {
 
         <div className="garage-actions">
           <button type="submit" className="garage-btn garage-btn-primary">
-            {editingId ? 'حفظ التعديل' : 'إضافة السجل'}
+            {editingId ? t('companion.action.save') : t('companion.service.add')}
           </button>
           {editingId && (
             <button type="button" className="garage-btn" onClick={resetForm}>
-              إلغاء التعديل
+              {t('companion.action.cancelEdit')}
             </button>
           )}
         </div>
@@ -208,27 +207,23 @@ function ServiceHistory({ vehicle, garage }) {
 
       <div className="garage-stat-grid">
         <div className="garage-stat">
-          <span className="garage-stat-label">إجمالي تكاليف الخدمات المسجَّلة</span>
-          <b>{formatAmount(totals.total)} ج.م</b>
-          <small>
-            {totals.count} سجل — {totals.withCost} بتكلفة مسجَّلة
-          </small>
+          <span className="garage-stat-label">{t('companion.service.totalLabel')}</span>
+          <b>{formatAmount(totals.total)} {t('common.currency')}</b>
+          <small>{t('companion.service.countLine', { count: totals.count, withCost: totals.withCost })}</small>
         </div>
         <div className="garage-stat">
-          <span className="garage-stat-label">آخر خدمة مسجَّلة</span>
+          <span className="garage-stat-label">{t('companion.service.lastLabel')}</span>
           <b>{services.length > 0 ? formatDate(services[0].serviceDate) : '—'}</b>
-          <small>{services.length > 0 ? services[0].serviceType : 'لا توجد سجلات بعد'}</small>
+          <small>{services.length > 0 ? services[0].serviceType : t('companion.service.noRecordsYet')}</small>
         </div>
       </div>
 
-      <p className="garage-hint">
-        المجموع يشمل التكاليف التي أدخلتها فقط؛ السجلات بلا تكلفة لا تُحسب صفرًا.
-      </p>
+      <p className="garage-hint">{t('companion.service.totalHint')}</p>
 
       {services.length === 0 ? (
         <div className="garage-empty">
-          <p className="garage-empty-title">لا توجد سجلات خدمة</p>
-          <p className="garage-empty-sub">أضف أول صيانة أو إصلاح من النموذج أعلاه ليظهر هنا زمنيًا.</p>
+          <p className="garage-empty-title">{t('companion.service.emptyTitle')}</p>
+          <p className="garage-empty-sub">{t('companion.service.emptySub')}</p>
         </div>
       ) : (
         <ul className="garage-list">
@@ -236,21 +231,24 @@ function ServiceHistory({ vehicle, garage }) {
             <li className="garage-item" key={service.id}>
               <div className="garage-item-head">
                 <h4>{service.serviceType}</h4>
-                <span className="garage-badge garage-badge-mine">سجل شخصي</span>
+                <span className="garage-badge garage-badge-mine">{t('companion.service.personalBadge')}</span>
               </div>
               <ul className="garage-meta">
-                <li>التاريخ: {formatDate(service.serviceDate)}</li>
-                <li>العداد: {formatAmount(service.odometer)} كم</li>
+                <li>{t('companion.meta.date', { date: formatDate(service.serviceDate) })}</li>
+                <li>{t('companion.service.odometerLine', { amount: formatAmount(service.odometer) })}</li>
                 <li>
-                  التكلفة:{' '}
-                  {service.cost === null ? 'غير مسجَّلة' : `${formatAmount(service.cost)} ج.م`}
+                  {t('companion.service.costLine', {
+                    cost: service.cost === null
+                      ? t('companion.service.costNotRecorded')
+                      : `${formatAmount(service.cost)} ${t('common.currency')}`,
+                  })}
                 </li>
               </ul>
               <p className="garage-description">{service.description}</p>
               {service.notes && <p className="garage-notes">{service.notes}</p>}
               <div className="garage-item-actions">
                 <button type="button" className="garage-btn garage-btn-small" onClick={() => startEdit(service)}>
-                  تعديل
+                  {t('companion.action.edit')}
                 </button>
                 {confirmId === service.id ? (
                   <>
@@ -259,10 +257,10 @@ function ServiceHistory({ vehicle, garage }) {
                       className="garage-btn garage-btn-small garage-btn-danger"
                       onClick={() => remove(service.id)}
                     >
-                      تأكيد الحذف
+                      {t('companion.action.confirmDelete')}
                     </button>
                     <button type="button" className="garage-btn garage-btn-small" onClick={() => setConfirmId('')}>
-                      إلغاء
+                      {t('companion.action.cancel')}
                     </button>
                   </>
                 ) : (
@@ -271,7 +269,7 @@ function ServiceHistory({ vehicle, garage }) {
                     className="garage-btn garage-btn-small garage-btn-danger"
                     onClick={() => setConfirmId(service.id)}
                   >
-                    حذف
+                    {t('companion.action.delete')}
                   </button>
                 )}
               </div>

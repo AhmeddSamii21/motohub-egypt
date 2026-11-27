@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { WHATSAPP_NUMBER } from '../data/contact'
+import { useLang } from '../i18n/LanguageContext'
 import './Footer.css'
 
 /**
@@ -11,6 +12,7 @@ function getCurrentYear() {
 }
 
 function Footer() {
+  const { t } = useLang()
   const [year, setYear] = useState(() => getCurrentYear())
 
   // تحديث السنة لو ظل التبويب مفتوحًا عبر بداية سنة جديدة.
@@ -29,26 +31,26 @@ function Footer() {
             MotoHub <em>Egypt</em>
           </span>
           <p className="footer-note">
-            موقع بورتفوليو خيالي لأغراض العرض فقط. لا علاقة رسمية بأي علامة تجارية ولا نقدم
-            أنفسنا كوكيل معتمد. الأسعار والبيانات تجريبية.
+            {t('footer.note')}
           </p>
         </div>
 
-        <nav aria-label="روابط سريعة" className="footer-col">
-          <h3>روابط سريعة</h3>
+        <nav aria-label={t('footer.quickLinks')} className="footer-col">
+          <h3>{t('footer.quickLinks')}</h3>
           <ul>
-            <li><a href="#home">الرئيسية</a></li>
-            <li><a href="#catalog">الكتالوج</a></li>
-            <li><a href="#guide">دليل الشراء والمساعدة</a></li>
-            <li><a href="#favorites">المفضلة</a></li>
-            <li><a href="#compare">صفحة المقارنة</a></li>
-            <li><a href="#calc">حاسبة الأقساط</a></li>
-            <li><a href="#book">حجز معاينة</a></li>
+            <li><a href="#home">{t('nav.home')}</a></li>
+            <li><a href="#catalog">{t('nav.catalog')}</a></li>
+            <li><a href="#finder">{t('nav.discoverModel')}</a></li>
+            <li><a href="#guide">{t('footer.buyingGuide')}</a></li>
+            <li><a href="#favorites">{t('nav.favorites')}</a></li>
+            <li><a href="#compare">{t('footer.comparePage')}</a></li>
+            <li><a href="#calc">{t('nav.calculator')}</a></li>
+            <li><a href="#book">{t('footer.bookViewing')}</a></li>
           </ul>
         </nav>
 
         <div className="footer-col">
-          <h3>تواصل</h3>
+          <h3>{t('footer.contact')}</h3>
           <ul>
             <li>
               {/* القناة الوحيدة المؤكَّدة (contact.js) — بلا هاتف/بريد/عنوان تجريبي */}
@@ -59,17 +61,17 @@ function Footer() {
                 rel="noopener noreferrer"
               >
                 <span aria-hidden="true">💬</span>
-                واتساب المعرض
+                {t('footer.whatsapp')}
                 <span dir="ltr">{WHATSAPP_NUMBER}</span>
               </a>
             </li>
-            <li><a href="#showroom">عن المعرض</a></li>
+            <li><a href="#showroom">{t('footer.about')}</a></li>
           </ul>
         </div>
       </div>
 
       <div className="container footer-bar">
-        <p>© {year} MotoHub Egypt — مشروع تجريبي غير تجاري.</p>
+        <p>© {year} MotoHub Egypt — {t('footer.copyright')}</p>
       </div>
     </footer>
   )

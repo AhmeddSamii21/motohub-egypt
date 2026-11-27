@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useLang } from '../i18n/LanguageContext'
 import { CATALOG } from '../data/catalog'
 import { REQUESTED_MODEL_EVENT, readRequestedModel, clearRequestedModel } from '../data/requestedModel'
 import './BookingForm.css'
@@ -27,26 +28,26 @@ const ALL_MODEL_NAMES = CATALOG.flatMap((group) => group.models.map((model) => m
 /**
  * تحقق عربي بسيط وواضح — يرجع كائن أخطاء لكل حقل (فارغ = صحيح).
  */
-function validate(values) {
+function validate(values, t) {
   const errors = {}
 
   if (!values.fullName.trim()) {
-    errors.fullName = 'الاسم الكامل مطلوب.'
+    errors.fullName = t('booking.errorNameRequired')
   } else if (values.fullName.trim().length < 3) {
-    errors.fullName = 'اكتب الاسم الكامل (3 أحرف على الأقل).'
+    errors.fullName = t('booking.errorNameShort', { min: 3 })
   }
 
   if (!values.phone.trim()) {
-    errors.phone = 'رقم الهاتف مطلوب.'
+    errors.phone = t('booking.errorPhoneRequired')
   } else {
     const digits = values.phone.replace(/[\s-]/g, '')
     if (!/^\+?\d{8,15}$/.test(digits)) {
-      errors.phone = 'ادخل رقم هاتف صحيح (8 إلى 15 رقمًا، أرقام فقط).'
+      errors.phone = t('booking.errorPhoneInvalid', { min: 8, max: 15 })
     }
   }
 
   if (!values.motorcycleModel) {
-    errors.motorcycleModel = 'اختر الموديل المطلوب.'
+    errors.motorcycleModel = t('booking.errorModelRequired')
   }
 
   return errors
@@ -62,6 +63,7 @@ function computeMinDate() {
 }
 
 function BookingForm() {
+  const { t } = useLang()
   // نقبل أي موديل سُجِّل من بطاقة الكتالوج قبل أول وصول إلى النموذج (تحميل الصفحة ثم النقر مباشرة)
   const [values, setValues] = useState(() => {
     const requested = readRequestedModel(ALL_MODEL_NAMES)
@@ -108,7 +110,7 @@ function BookingForm() {
   async function handleSubmit(event) {
     event.preventDefault()
 
-    const nextErrors = validate(values)
+    const nextErrors = validate(values, t)
     setErrors(nextErrors)
     const hasErrors = Object.values(nextErrors).some(Boolean)
     if (hasErrors) return
@@ -143,24 +145,21 @@ function BookingForm() {
     <section className="section booking" id="book">
       <div className="container">
         <div className="section-head">
-          <p className="section-kicker">حجز معاينة</p>
-          <h2 className="section-title">احجز معاينة في المعرض</h2>
-          <p className="section-sub">
-            نموذج تجريبي ضمن بورتفوليو: عند الإرسال تُرسل بياناتك إلى ورقة Google
-            المرتبطة بهذا العرض — لا يتم تحديد أي موعد فعلًا.
-          </p>
+          <p className="section-kicker">{t('booking.kicker')}</p>
+          <h2 className="section-title">{t('booking.title')}</h2>
+          <p className="section-sub">{t('booking.sub')}</p>
         </div>
 
         <form className="booking-form" noValidate onSubmit={handleSubmit}>
           <div className="field">
-            <label htmlFor="full-name">الاسم الكامل <span className="req">*</span></label>
+            <label htmlFor="full-name">{t('booking.nameLabel')} <span className="req">*</span></label>
             <input
               id="full-name"
               name="fullName"
               type="text"
               value={values.fullName}
               onChange={handleChange('fullName')}
-              placeholder="مثال: أحمد محمد علي"
+              placeholder={t('booking.namePlaceholder')}
               aria-invalid={Boolean(errors.fullName)}
               aria-describedby={errors.fullName ? 'error-full-name' : undefined}
             />
@@ -170,7 +169,7 @@ function BookingForm() {
           </div>
 
           <div className="field">
-            <label htmlFor="phone">رقم الهاتف <span className="req">*</span></label>
+            <label htmlFor="phone">{t('booking.phoneLabel')} <span className="req">*</span></label>
             <input
               id="phone"
               name="phone"
@@ -189,7 +188,7 @@ function BookingForm() {
           </div>
 
           <div className="field">
-            <label htmlFor="motorcycle-model">الموديل المطلوب <span className="req">*</span></label>
+            <label htmlFor="motorcycle-model">{t('booking.modelLabel')} <span className="req">*</span></label>
             <select
               id="motorcycle-model"
               name="motorcycleModel"
@@ -198,13 +197,14 @@ function BookingForm() {
               aria-invalid={Boolean(errors.motorcycleModel)}
               aria-describedby={errors.motorcycleModel ? 'error-motorcycle-model' : undefined}
             >
-              <option value="">— اختر الموديل —</option>
+              <option value="">{t('booking.selectPlaceholder')}</option>
               {ALL_MODEL_NAMES.map((name) => (
                 <option key={name} value={name}>
                   {name}
                 </option>
               ))}
-              <option value="موديل آخر">موديل آخر / مش متأكد</option>
+              {/* القيمة العربية تُرسل كما هي للورقة؛ فقط النص المعروض يُترجم */}
+              <option value="موديل آخر">{t('booking.modelOtherLabel')}</option>
             </select>
             {errors.motorcycleModel && (
               <p className="field-error" id="error-motorcycle-model" role="alert">
@@ -214,7 +214,7 @@ function BookingForm() {
           </div>
 
           <div className="field">
-            <label htmlFor="preferred-date">التاريخ المفضل</label>
+            <label htmlFor="preferred-date">{t('booking.dateLabel')}</label>
             <input
               id="preferred-date"
               name="preferredDate"
@@ -227,14 +227,14 @@ function BookingForm() {
           </div>
 
           <div className="field field-full">
-            <label htmlFor="notes">ملاحظات (اختياري)</label>
+            <label htmlFor="notes">{t('booking.notesLabel')}</label>
             <textarea
               id="notes"
               name="notes"
               rows="3"
               value={values.notes}
               onChange={handleChange('notes')}
-              placeholder="أي تفاصيل إضافية تود إبلاغنا بها…"
+              placeholder={t('booking.notesPlaceholder')}
             />
           </div>
 
@@ -244,23 +244,20 @@ function BookingForm() {
               className="btn btn-primary booking-submit"
               disabled={status === 'sending'}
             >
-              {status === 'sending' ? 'جارٍ إرسال الطلب…' : 'إرسال طلب الحجز'}
+              {status === 'sending' ? t('booking.submitting') : t('booking.submit')}
             </button>
 
-            <p className="disclaimer">
-              نموذج تجريبي: إرسال النموذج يرسل البيانات التي أدخلتها إلى ورقة Google
-              المرتبطة بهذا العرض — البيانات للعرض التجريبي فقط.
-            </p>
+            <p className="disclaimer">{t('booking.disclaimer')}</p>
 
             <div aria-live="polite">
               {status === 'success' && (
                 <p className="form-msg form-msg-success" role="status">
-                  ✅ تم إرسال الطلب إلى ورقة Google المرتبطة بالعرض التجريبي.
+                  {t('booking.success')}
                 </p>
               )}
               {status === 'error' && (
                 <p className="form-msg form-msg-error" role="alert">
-                  ⚠️ حصل خطأ وقت إرسال الطلب. جرّب تاني أو تواصل معنا واتساب.
+                  {t('booking.error')}
                 </p>
               )}
             </div>

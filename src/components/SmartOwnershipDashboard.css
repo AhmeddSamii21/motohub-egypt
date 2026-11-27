@@ -103,6 +103,15 @@
   transform: rotate(180deg);
 }
 
+/* RTL يفتح نحو اليسار؛ في LTR تُقلب الأسهم أفقيًا */
+html[dir='ltr'] .dashboard-card-toggle {
+  transform: scaleX(-1);
+}
+
+html[dir='ltr'] .dashboard-card.is-expanded .dashboard-card-toggle {
+  transform: rotate(180deg) scaleX(-1);
+}
+
 .dashboard-card-content {
   max-height: 0;
   overflow: hidden;

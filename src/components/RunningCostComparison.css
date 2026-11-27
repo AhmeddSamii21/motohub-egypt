@@ -27,7 +27,7 @@
 .runcost-input {
   padding: 0.65rem 0.85rem;
   font-family: inherit;
-  font-size: 0.92rem;
+  font-size: 1rem; /* 16px — يمنع تكبير iOS Safari تلقائيًا عند التركيز على الحقل */
   color: var(--text);
   background: var(--bg-2);
   border: 1px solid var(--line);

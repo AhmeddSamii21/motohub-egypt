@@ -104,12 +104,13 @@
 
 .shortlist-share-url input {
   flex: 1;
+  min-width: 0;
   padding: 0.5rem;
   border: 1px solid var(--border-color);
   border-radius: 0.25rem;
   background: var(--bg-secondary);
   color: var(--text-primary);
-  font-size: 0.9rem;
+  font-size: 1rem; /* 16px — يمنع تكبير iOS Safari عند التركيز */
 }
 
 .shortlist-share-url input:focus {

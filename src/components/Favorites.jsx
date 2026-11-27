@@ -4,6 +4,7 @@ import { CATALOG } from '../data/catalog'
 import { GENERATED_BY_KEY, formatDisplayPrice } from '../data/modelDisplay'
 import { modelHref } from '../data/modelSlug'
 import { AVAILABILITY_NOTE, LAST_RECORDED_PRICE_NOTE } from '../data/generatedStock'
+import { useLang } from '../i18n/LanguageContext'
 import './Favorites.css'
 
 /**
@@ -14,7 +15,15 @@ import './Favorites.css'
  * - قائمة فاضية ⇒ حالة فراغ صادقة مع رابط العودة للكتالوج.
  */
 
-const NEEDS_REVIEW_TITLE = 'سعر مصدره قائمة قديمة — قيد المراجعة مع المصدر'
+const STOCK_NOTE_KEYS = {
+  [AVAILABILITY_NOTE]: 'catalog.noteInStock',
+  [LAST_RECORDED_PRICE_NOTE]: 'catalog.noteLastPrice',
+}
+
+const stockNote = (note, t) => {
+  const key = STOCK_NOTE_KEYS[note]
+  return key ? t(key) : note
+}
 
 /** سعر الكتالوج المُجمَّد كخط احتياطي لو غاب سجل المولَّد — كما ورد حرفيًا بلا تنسيق إضافي */
 const CATALOG_PRICE_BY_KEY = new Map()
@@ -26,6 +35,7 @@ for (const group of CATALOG) {
 }
 
 function Favorites() {
+  const { t } = useLang()
   const [favorites, setFavorites] = useState(() => readFavorites())
 
   useEffect(() => {
@@ -38,29 +48,24 @@ function Favorites() {
     <section className="section favorites" id="favorites-model">
       <div className="container">
         <div className="section-head">
-          <p className="section-kicker">المفضلة</p>
-          <h2 className="section-title">موديلاتك المفضَّلة</h2>
-          <p className="section-sub">
-            قائمة محفوظة على هذا الجهاز فقط — بلا حساب وبلا إرسال بيانات، وتبقى بعد إغلاق
-            المتصفح. منفصلة تمامًا عن عربة الشراء.
-          </p>
+          <p className="section-kicker">{t('nav.favorites')}</p>
+          <h2 className="section-title">{t('favs.title')}</h2>
+          <p className="section-sub">{t('favs.sub')}</p>
         </div>
 
         <div className="fav-panel">
           <p className="fav-count" aria-live="polite">
             {favorites.length === 0
-              ? 'لا توجد موديلات في المفضلة بعد.'
-              : `${favorites.length} موديل في المفضلة`}
+              ? t('favs.countEmpty')
+              : t('nav.badgeFavorites', { count: favorites.length })}
           </p>
 
           {favorites.length === 0 ? (
             <div className="fav-empty">
-              <p className="fav-empty-title">لم تُضِف أي موديل بعد</p>
-              <p className="fav-empty-sub">
-                اضغط أيقونة القلب ♥ على أي بطاقة موديل في الكتالوج أو صفحة الموديل لتظهر هنا.
-              </p>
+              <p className="fav-empty-title">{t('favs.emptyTitle')}</p>
+              <p className="fav-empty-sub">{t('favs.emptySub')}</p>
               <a className="btn btn-ghost fav-empty-link" href="#catalog">
-                تصفّح الكتالوج
+                {t('common.browseCatalog')}
               </a>
             </div>
           ) : (
@@ -78,25 +83,25 @@ function Favorites() {
                     <p className="fav-card-brand">{item.brand}</p>
                     <h4 className="fav-card-name">{item.name}</h4>
                     <p className="fav-card-price">
-                      <b>{priceDisplay}</b> <span>ج.م</span>
+                      <b>{priceDisplay}</b> <span>{t('common.currency')}</span>
                       {needsReview && (
-                        <span className="catalog-card-review" title={NEEDS_REVIEW_TITLE}>
+                        <span className="catalog-card-review" title={t('common.needsReviewTitle')}>
                           *
                         </span>
                       )}
                     </p>
-                    <p className="fav-card-availability">{availability}</p>
+                    <p className="fav-card-availability">{stockNote(availability, t)}</p>
                     <div className="fav-card-actions">
                       <a className="fav-card-link" href={modelHref(item.brand, item.name)}>
-                        التفاصيل
+                        {t('common.details')}
                       </a>
                       <button
                         type="button"
                         className="fav-card-remove"
                         onClick={() => removeFavorite(item.brand, item.name)}
-                        aria-label={`إزالة ${item.brand} ${item.name} من المفضلة`}
+                        aria-label={t('budget.favRemoveAria', { brand: item.brand, name: item.name })}
                       >
-                        إزالة
+                        {t('common.remove')}
                       </button>
                     </div>
                   </li>

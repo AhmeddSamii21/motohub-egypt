@@ -25,6 +25,7 @@ import ContinueExploring from './components/ContinueExploring'
 import Footer from './components/Footer'
 import ShortlistShare from './components/ShortlistShare'
 import SharedShortlist from './components/SharedShortlist'
+import { useLang } from './i18n/LanguageContext'
 import './App.css'
 
 /**
@@ -96,6 +97,7 @@ function viewFromHash(hash) {
 }
 
 function App() {
+  const { t } = useLang()
   const [view, setView] = useState(() => viewFromHash(window.location.hash) ?? VIEWS.home)
 
   useEffect(() => {
@@ -124,7 +126,7 @@ function App() {
   return (
     <div className="app">
       <a href="#page" className="skip-link">
-        تخطَّ إلى المحتوى الرئيسي
+        {t('app.skipToContent')}
       </a>
       <Header view={view} />
       <main className="app-main" id="page">

@@ -93,6 +93,30 @@
   transition: border-color 0.2s ease, color 0.2s ease;
 }
 
+/* طباعة الكتيب — نفس تصميم زر المشاركة */
+.model-page-print {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.1rem;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.model-page-print:hover,
+.model-page-print:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .model-page-share:hover,
 .model-page-share:focus-visible {
   border-color: var(--accent);
@@ -362,4 +386,210 @@
 /* زر «أضف إلى السلة» — نفس شكل catalog-card-cta لكنه button حقيقي */
 .model-page-cart-cta {
   cursor: pointer;
+}
+
+/* ======== طباعة الكتيب الاحترافي ======== */
+
+@media print {
+  /* إخفاء جميع العناصر غير المرغوب في الطباعة */
+  body * {
+    visibility: hidden;
+  }
+  
+  /* إظهار محتوى الكتيب فقط */
+  .model-page-print,
+  .model-page-share,
+  .model-page-whatsapp,
+  .model-page-fav-cta,
+  .model-page-cart-cta,
+  .model-page-back,
+  .model-page-note,
+  .model-page-album {
+    visibility: hidden;
+  }
+  
+  /* إظهار بطاقة الموديل للطباعة */
+  .model-page-card {
+    visibility: visible;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: 210mm; /* A4 width */
+    margin: 0;
+    padding: 2rem;
+    background: white;
+    color: black;
+    box-shadow: none;
+    border: 1px solid #ddd;
+  }
+  
+  /* تخطيط A4 مع الهوامش المناسبة */
+  .model-page {
+    visibility: visible;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: white;
+  }
+  
+  .model-page .container {
+    width: 100%;
+    max-width: 190mm; /* A4 width minus margins */
+    margin: 0 auto;
+    padding: 0;
+  }
+  
+  /* العناوين والماركة */
+  .catalog-card-brand {
+    color: #333;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  
+  .model-page-name {
+    color: #000;
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0 0 1rem 0;
+    line-height: 1.2;
+  }
+  
+  /* السعر */
+  .catalog-card-price {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 1rem;
+  }
+  
+  .catalog-card-price span {
+    font-size: 1rem;
+    font-weight: 400;
+    color: #666;
+  }
+  
+  .catalog-card-review {
+    color: #d95f00;
+    font-size: 1rem;
+  }
+  
+  /* التوفر */
+  .catalog-card-availability {
+    font-size: 1rem;
+    color: #666;
+    margin-bottom: 1.5rem;
+  }
+  
+  /* صور الموديل */
+  .model-gallery {
+    margin: 1.5rem 0;
+  }
+  
+  .model-gallery-main {
+    width: 100%;
+    max-height: 15rem;
+    object-fit: contain;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+  }
+  
+  .model-gallery-mainbtn {
+    border: none;
+    background: none;
+    cursor: default;
+  }
+  
+  .model-gallery-zoomhint {
+    display: none;
+  }
+  
+  /* المواصفات التقنية */
+  .model-spec-groups {
+    margin: 1.5rem 0;
+  }
+  
+  .model-spec-group-title {
+    color: #ff7a1a;
+    font-size: 1.1rem;
+    font-weight: 800;
+    border-bottom: 2px solid #ddd;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  
+  .model-specs {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem 1.5rem;
+  }
+  
+  .model-spec-row {
+    padding: 0.75rem 1rem;
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+  }
+  
+  .model-spec-row dt {
+    color: #666;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  
+  .model-spec-row dd {
+    color: #000;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  
+  .model-spec-missing {
+    color: #999;
+    font-size: 0.8rem;
+    margin-top: 1rem;
+  }
+  
+  /* ملاحظات الطباعة */
+  .model-page-note {
+    color: #666;
+    font-size: 0.8rem;
+    margin-top: 1rem;
+  }
+  
+  /* إخفاء عناصر غير ضرورية للطباعة */
+  .model-gallery-controls,
+  .model-gallery-thumbs,
+  .model-lightbox,
+  .model-lightbox-inner,
+  .model-lightbox-close,
+  .model-lightbox-controls {
+    display: none !important;
+  }
+  
+  /* عنوان صفحة الطباعة */
+  @page {
+    margin: 2cm;
+    size: A4;
+  }
+  
+  /* تذييل الصفحة */
+  .model-page-card::after {
+    content: "MotoHub Egypt - موتوهوب مصر";
+    position: absolute;
+    bottom: 1cm;
+    inset-inline: 0;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #999;
+  }
+
+  html[lang='en'] .model-page-card::after {
+    content: "MotoHub Egypt";
+  }
 }

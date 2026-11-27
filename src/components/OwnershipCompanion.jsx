@@ -16,7 +16,9 @@ import ServiceHistory from './ServiceHistory'
 import ExpenseTracker from './ExpenseTracker'
 import CareGuide from './CareGuide'
 import SmartOwnershipDashboard from './SmartOwnershipDashboard'
+import HandoverStart from './HandoverStart'
 import './OwnershipCompanion.css'
+import { useLang } from '../i18n/LanguageContext'
 
 /**
  * «رفيق الملكية» — أدوات العميل بعد الشراء: مخطط صيانة، سجل خدمات، متتبّع مصاريف،
@@ -25,11 +27,12 @@ import './OwnershipCompanion.css'
  */
 
 const TABS = [
-  { id: 'dashboard', label: 'لوحة الملكية' },
-  { id: 'maintenance', label: 'مخطط الصيانة' },
-  { id: 'services', label: 'سجل الخدمات' },
-  { id: 'expenses', label: 'مصاريف الملكية' },
-  { id: 'guide', label: 'دليل العناية' },
+  { id: 'dashboard', labelKey: 'companion.tabs.dashboard' },
+  { id: 'handover', labelKey: 'companion.tabs.handover' },
+  { id: 'maintenance', labelKey: 'companion.tabs.maintenance' },
+  { id: 'services', labelKey: 'companion.tabs.services' },
+  { id: 'expenses', labelKey: 'companion.tabs.expenses' },
+  { id: 'guide', labelKey: 'companion.tabs.guide' },
 ]
 
 const BRANDS = CATALOG.map((group) => group.brand)
@@ -39,6 +42,7 @@ function AddVehicleForm({ onAdded }) {
   const [name, setName] = useState('')
   const [odometer, setOdometer] = useState('')
   const [error, setError] = useState('')
+  const { t } = useLang()
 
   const models = CATALOG.find((group) => group.brand === brand)?.models || []
 
@@ -57,14 +61,12 @@ function AddVehicleForm({ onAdded }) {
 
   return (
     <form className="garage-add-form" onSubmit={submit} noValidate>
-      <h3 className="garage-subhead">إضافة موتوسيكل من الكتالوج</h3>
-      <p className="garage-hint">
-        اختر موديلك من كتالوج الموقع، وسجّل قراءة العداد الحالية إن أردت. يمكنك إضافة أكثر من موتوسيكل.
-      </p>
+      <h3 className="garage-subhead">{t('companion.add.title')}</h3>
+      <p className="garage-hint">{t('companion.add.sub')}</p>
       <div className="garage-form-grid">
         <div className="garage-field">
           <label className="garage-label" htmlFor="garage-add-brand">
-            الماركة
+            {t('budget.brandLabel')}
           </label>
           <select
             id="garage-add-brand"
@@ -84,7 +86,7 @@ function AddVehicleForm({ onAdded }) {
         </div>
         <div className="garage-field">
           <label className="garage-label" htmlFor="garage-add-model">
-            الموديل
+            {t('companion.add.model')}
           </label>
           <select
             id="garage-add-model"
@@ -93,7 +95,7 @@ function AddVehicleForm({ onAdded }) {
             onChange={(event) => setName(event.target.value)}
             required
           >
-            <option value="">اختر الموديل</option>
+            <option value="">{t('companion.add.selectModel')}</option>
             {models.map((model) => (
               <option key={model.name} value={model.name}>
                 {model.name}
@@ -103,7 +105,7 @@ function AddVehicleForm({ onAdded }) {
         </div>
         <div className="garage-field">
           <label className="garage-label" htmlFor="garage-add-odometer">
-            قراءة العداد الحالية (كم، اختياري)
+            {t('companion.add.odometerOptional')}
           </label>
           <input
             id="garage-add-odometer"
@@ -112,7 +114,7 @@ function AddVehicleForm({ onAdded }) {
             inputMode="numeric"
             value={odometer}
             onChange={(event) => setOdometer(event.target.value.replace(/[^\d]/g, ''))}
-            placeholder="مثال: 1200"
+            placeholder={t('companion.placeholderExample', { value: 1200 })}
           />
         </div>
       </div>
@@ -123,7 +125,7 @@ function AddVehicleForm({ onAdded }) {
       )}
       <div className="garage-actions">
         <button type="submit" className="garage-btn garage-btn-primary">
-          إضافة الموتوسيكل
+          {t('companion.add.submit')}
         </button>
       </div>
     </form>
@@ -133,6 +135,7 @@ function AddVehicleForm({ onAdded }) {
 function OdometerEditor({ vehicle }) {
   const [value, setValue] = useState(vehicle.odometer === null ? '' : String(vehicle.odometer))
   const [error, setError] = useState('')
+  const { t } = useLang()
 
   const submit = (event) => {
     event.preventDefault()
@@ -148,7 +151,7 @@ function OdometerEditor({ vehicle }) {
     <form className="garage-odometer" onSubmit={submit} noValidate>
       <div className="garage-field">
         <label className="garage-label" htmlFor="garage-odometer">
-          قراءة العداد الحالية (كم)
+          {t('companion.odometer.current')}
         </label>
         <input
           id="garage-odometer"
@@ -157,16 +160,20 @@ function OdometerEditor({ vehicle }) {
           inputMode="numeric"
           value={value}
           onChange={(event) => setValue(event.target.value.replace(/[^\d]/g, ''))}
-          placeholder="مثال: 1200"
+          placeholder={t('companion.placeholderExample', { value: 1200 })}
         />
       </div>
       <button type="submit" className="garage-btn garage-btn-primary">
-        تحديث العداد
+        {t('companion.odometer.update')}
       </button>
       {vehicle.odometer !== null && (
         <p className="garage-hint garage-odometer-hint">
-          آخر قراءة محفوظة: {formatAmount(vehicle.odometer)} كم
-          {vehicle.odometerUpdatedAt ? ` — ${formatDate(vehicle.odometerUpdatedAt.slice(0, 10))}` : ''}
+          {vehicle.odometerUpdatedAt
+            ? t('companion.odometer.lastSavedDate', {
+                amount: formatAmount(vehicle.odometer),
+                date: formatDate(vehicle.odometerUpdatedAt.slice(0, 10)),
+              })
+            : t('companion.odometer.lastSaved', { amount: formatAmount(vehicle.odometer) })}
         </p>
       )}
       {error && (
@@ -181,11 +188,12 @@ function OdometerEditor({ vehicle }) {
 function RemoveVehicle({ vehicle }) {
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState('')
+  const { t } = useLang()
 
   if (!confirming) {
     return (
       <button type="button" className="garage-btn garage-btn-danger" onClick={() => setConfirming(true)}>
-        إزالة الموتوسيكل
+        {t('companion.vehicle.remove')}
       </button>
     )
   }
@@ -197,14 +205,14 @@ function RemoveVehicle({ vehicle }) {
   }
 
   return (
-    <div className="garage-confirm" role="group" aria-label="تأكيد إزالة الموتوسيكل">
-      <p>سيُحذف هذا الموتوسيكل وكل تذكيرات/خدمات/مصاريفه المحلية. لا يمكن التراجع.</p>
+    <div className="garage-confirm" role="group" aria-label={t('companion.vehicle.removeConfirmAria')}>
+      <p>{t('companion.vehicle.removeWarning')}</p>
       <div className="garage-actions">
         <button type="button" className="garage-btn garage-btn-small garage-btn-danger" onClick={confirm}>
-          تأكيد الإزالة
+          {t('companion.vehicle.removeConfirm')}
         </button>
         <button type="button" className="garage-btn garage-btn-small" onClick={() => setConfirming(false)}>
-          إلغاء
+          {t('companion.action.cancel')}
         </button>
       </div>
       {error && (
@@ -222,6 +230,7 @@ function GarageBackupRestore() {
   const [preview, setPreview] = useState(null)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const { t } = useLang()
 
   const garage = readGarage()
   const currentCounts = {
@@ -250,10 +259,10 @@ function GarageBackupRestore() {
       a.click()
       document.body.removeChild(a)
       
-      setSuccess(`تم تصدير ${result.filename} بنجاح`)
+      setSuccess(t('companion.backup.exported', { filename: result.filename }))
       URL.revokeObjectURL(result.payload)
     } catch {
-      setError('فشل التصدير')
+      setError(t('companion.backup.exportFailed'))
     } finally {
       setExporting(false)
     }
@@ -278,15 +287,20 @@ function GarageBackupRestore() {
         }
         
         setPreview(result)
-        setSuccess(`تم تحليل الملف بنجاح — ${result.counts.vehicles} مركبة، ${result.counts.reminders} تذكير، ${result.counts.services} خدمة، ${result.counts.expenses} مصروف`)
+        setSuccess(t('companion.backup.parsed', {
+          vehicles: result.counts.vehicles,
+          reminders: result.counts.reminders,
+          services: result.counts.services,
+          expenses: result.counts.expenses,
+        }))
       } catch {
-        setError('فشل قراءة الملف')
+        setError(t('companion.backup.readFailed'))
       } finally {
         setImporting(false)
       }
     }
     reader.onerror = () => {
-      setError('فشل قراءة الملف')
+      setError(t('companion.backup.readFailed'))
       setImporting(false)
     }
     reader.readAsText(file)
@@ -305,11 +319,11 @@ function GarageBackupRestore() {
         return
       }
       
-      setSuccess('تم استرجاع البيانات بنجاح')
+      setSuccess(t('companion.backup.restored'))
       setPreview(null)
       setError('')
     } catch {
-      setError('فشل الاسترجاع')
+      setError(t('companion.backup.restoreFailed'))
     }
   }
 
@@ -328,11 +342,11 @@ function GarageBackupRestore() {
           onClick={handleExport}
           disabled={exporting}
         >
-          {exporting ? 'جاري التصدير...' : 'تصدير البيانات'}
+          {exporting ? t('companion.backup.exporting') : t('companion.backup.export')}
         </button>
         
         <label className="garage-btn garage-btn-secondary">
-          استيراد نسخة احتياطية
+          {t('companion.backup.import')}
           <input
             type="file"
             accept=".json"
@@ -357,27 +371,25 @@ function GarageBackupRestore() {
 
       {preview && (
         <div className="garage-backup-preview">
-          <h3 className="garage-subhead">مراجعة النسخة الاحتياطية</h3>
+          <h3 className="garage-subhead">{t('companion.backup.reviewTitle')}</h3>
           
           <div className="garage-backup-stats">
             <div className="garage-backup-stat">
-              <span className="garage-backup-stat-label">البيانات المستوردة</span>
-              <b>{preview.counts.vehicles}</b> مركبة
+              <span className="garage-backup-stat-label">{t('companion.backup.importedLabel')}</span>
+              <b>{t('companion.backup.importedCount', { count: preview.counts.vehicles })}</b>
             </div>
             <div className="garage-backup-stat">
-              <span className="garage-backup-stat-label">البيانات الحالية</span>
-              <b>{currentCounts.vehicles}</b> مركبة
+              <span className="garage-backup-stat-label">{t('companion.backup.currentLabel')}</span>
+              <b>{t('companion.backup.currentCount', { count: currentCounts.vehicles })}</b>
             </div>
             <div className="garage-backup-stat">
-              <span className="garage-backup-stat-label">التاريخ</span>
-              <b>{new Date(preview.exportedAt).toLocaleDateString('ar-EG')}</b>
+              <span className="garage-backup-stat-label">{t('companion.backup.date')}</span>
+              <b>{formatDate(String(preview.exportedAt).slice(0, 10))}</b>
             </div>
           </div>
 
           <div className="garage-backup-notice">
-            <p className="garage-warning">
-              ⚠️ سيتم <strong>استبدال</strong> جميع البيانات الحالية بالنسخة المستوردة. لا يمكن التراجع.
-            </p>
+            <p className="garage-warning">{t('companion.backup.replaceWarning')}</p>
           </div>
 
           <div className="garage-actions">
@@ -386,14 +398,14 @@ function GarageBackupRestore() {
               className="garage-btn garage-btn-primary garage-btn-danger"
               onClick={handleConfirm}
             >
-              تأكيد الاستبدال
+              {t('companion.backup.confirmReplace')}
             </button>
             <button 
               type="button" 
               className="garage-btn garage-btn-small"
               onClick={handleCancel}
             >
-              إلغاء
+              {t('companion.action.cancel')}
             </button>
           </div>
         </div>
@@ -406,6 +418,7 @@ function OwnershipCompanion() {
   const [garage, setGarage] = useState(() => readGarage())
   const [activeKey, setActiveKey] = useState('')
   const [tab, setTab] = useState('dashboard')
+  const { t } = useLang()
 
   useEffect(() => {
     const refresh = () => setGarage(readGarage())
@@ -439,25 +452,20 @@ function OwnershipCompanion() {
     <section className="section garage" id="garage">
       <div className="container">
         <div className="section-head">
-          <p className="section-kicker">رفيق الملكية</p>
-          <h2 className="section-title">أدوات ما بعد الشراء</h2>
-          <p className="section-sub">
-            نظّم صيانة موتوسيكلك، وسجّل خدماته ومصاريفه، وتابع إرشادات العناية — كل ذلك على جهازك
-            دون حساب أو إرسال بيانات.
-          </p>
+          <p className="section-kicker">{t('nav.garage')}</p>
+          <h2 className="section-title">{t('companion.title')}</h2>
+          <p className="section-sub">{t('companion.sub')}</p>
         </div>
 
         <p className="garage-privacy" role="note">
-          <b>خصوصية:</b> تُحفظ كل السجلات في متصفح هذا الجهاز فقط (تخزين محلي) ولا تُرسل إلى المعرض
-          أو أي خدمة خارجية. قد لا تنتقل السجلات بين المتصفحات أو الأجهزة، وقد تُفقد إذا حذفت بيانات
-          المتصفح.
+          <b>{t('companion.privacyLabel')}</b> {t('companion.privacy')}
         </p>
 
         {activeVehicle ? (
           <div className="garage-vehicle-bar">
             <div className="garage-field garage-vehicle-select">
               <label className="garage-label" htmlFor="garage-active-vehicle">
-                الموتوسيكل الحالي
+                {t('companion.vehicle.current')}
               </label>
               <select
                 id="garage-active-vehicle"
@@ -482,16 +490,13 @@ function OwnershipCompanion() {
           <div className="garage-onboarding">
             <AddVehicleForm onAdded={(vehicleKey) => setActiveKey(vehicleKey)} />
             <div className="garage-empty">
-              <p className="garage-empty-title">ابدأ بإضافة موتوسيكلك</p>
-              <p className="garage-empty-sub">
-                بعد الإضافة ستظهر لك أدوات الصيانة والخدمات والمصاريف. دليل العناية متاح دائمًا من
-                التبويب أعلاه.
-              </p>
+              <p className="garage-empty-title">{t('companion.empty.startTitle')}</p>
+              <p className="garage-empty-sub">{t('companion.empty.startSub')}</p>
             </div>
           </div>
         ) : (
           <details className="garage-add">
-            <summary>إضافة موتوسيكل آخر</summary>
+            <summary>{t('companion.vehicle.addAnother')}</summary>
             <AddVehicleForm onAdded={(vehicleKey) => setActiveKey(vehicleKey)} />
           </details>
         )}
@@ -500,36 +505,35 @@ function OwnershipCompanion() {
           <>
             <div className="garage-stat-grid">
               <div className="garage-stat">
-                <span className="garage-stat-label">تذكيرات مستحقة أو متأخرة</span>
+                <span className="garage-stat-label">{t('companion.stats.urgentReminders')}</span>
                 <b>{urgentCount}</b>
-                <small>من إعدادك — ليست فترات مصنّع</small>
+                <small>{t('companion.mine.shortNote')}</small>
               </div>
               <div className="garage-stat">
-                <span className="garage-stat-label">تذكيرات قريبة</span>
+                <span className="garage-stat-label">{t('companion.stats.soonReminders')}</span>
                 <b>{reminderSummary.soon}</b>
-                <small>خلال 14 يومًا أو 500 كم</small>
+                <small>{t('companion.stats.soonWindow', { days: 14, km: 500 })}</small>
               </div>
               <div className="garage-stat">
-                <span className="garage-stat-label">تكاليف خدمة مسجَّلة</span>
-                <b>{formatAmount(Math.round(serviceTotal * 100) / 100)} ج.م</b>
-                <small>{activeServices.length} سجل خدمة</small>
+                <span className="garage-stat-label">{t('companion.stats.serviceCosts')}</span>
+                <b>{formatAmount(Math.round(serviceTotal * 100) / 100)} {t('common.currency')}</b>
+                <small>{t('companion.stats.serviceRecords', { count: activeServices.length })}</small>
               </div>
               <div className="garage-stat">
-                <span className="garage-stat-label">مصاريف هذا الشهر (كل الموتوسيكلات)</span>
-                <b>{formatAmount(allExpenses.currentMonth)} ج.م</b>
-                <small>{allExpenses.count} مصروف مسجَّل إجمالًا</small>
+                <span className="garage-stat-label">{t('companion.stats.monthExpenses')}</span>
+                <b>{formatAmount(allExpenses.currentMonth)} {t('common.currency')}</b>
+                <small>{t('companion.stats.totalExpenseRecords', { count: allExpenses.count })}</small>
               </div>
             </div>
             {reminderSummary['need-odometer'] > 0 && (
               <p className="garage-warning" role="status">
-                {reminderSummary['need-odometer']} تذكير بحاجة إلى قراءة عداد حالية لتحديد حالته — حدّث
-                العداد أعلاه.
+                {t('companion.stats.needOdometerWarning', { count: reminderSummary['need-odometer'] })}
               </p>
             )}
           </>
         )}
 
-        <div className="garage-tabs" role="tablist" aria-label="أقسام رفيق الملكية">
+        <div className="garage-tabs" role="tablist" aria-label={t('companion.tabs.aria')}>
           {TABS.map((entry) => (
             <button
               key={entry.id}
@@ -539,10 +543,10 @@ function OwnershipCompanion() {
               aria-selected={tab === entry.id}
               aria-controls={`garage-panel-${entry.id}`}
               className={`garage-tab ${tab === entry.id ? 'is-active' : ''}`}
-              disabled={!activeVehicle && entry.id !== 'guide' && entry.id !== 'dashboard'}
+              disabled={!activeVehicle && entry.id !== 'guide' && entry.id !== 'dashboard' && entry.id !== 'handover'}
               onClick={() => setTab(entry.id)}
             >
-              {entry.label}
+              {t(entry.labelKey)}
             </button>
           ))}
         </div>
@@ -554,16 +558,16 @@ function OwnershipCompanion() {
           aria-labelledby={`garage-tab-${tab}`}
         >
           {!activeVehicle && tab === 'dashboard' && <SmartOwnershipDashboard />}
-          {!activeVehicle && !tabIsGuide && tab !== 'dashboard' && (
+          {!activeVehicle && tab === 'handover' && <HandoverStart onGoTab={setTab} />}
+          {!activeVehicle && !tabIsGuide && tab !== 'dashboard' && tab !== 'handover' && (
             <div className="garage-empty">
-              <p className="garage-empty-title">أضف موتوسيكلًا للبدء</p>
-              <p className="garage-empty-sub">
-                مخطط الصيانة وسجل الخدمات ومتتبّع المصاريف تحتاج موتوسيكلًا مضافًا من الكتالوج.
-              </p>
+              <p className="garage-empty-title">{t('companion.empty.addToStartTitle')}</p>
+              <p className="garage-empty-sub">{t('companion.empty.addToStartSub')}</p>
             </div>
           )}
           {!activeVehicle && tabIsGuide && <CareGuide />}
           {activeVehicle && tab === 'dashboard' && <SmartOwnershipDashboard />}
+          {activeVehicle && tab === 'handover' && <HandoverStart onGoTab={setTab} />}
           {activeVehicle && tab === 'maintenance' && (
             <MaintenancePlanner key={activeVehicle.vehicleKey} vehicle={activeVehicle} garage={garage} />
           )}

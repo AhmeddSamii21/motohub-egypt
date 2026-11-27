@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { EXPENSE_CATEGORIES, addExpense, removeExpense, updateExpense } from '../data/garageStore'
 import { filterExpenses, formatAmount, formatDate, summarizeExpenses, todayISO } from '../data/garageStats'
+import { useLang } from '../i18n/LanguageContext'
 
 /**
  * متتبّع مصاريف الملكية — يسجّل مبالغ أنفقها العميل فعلًا.
@@ -19,6 +20,7 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [confirmId, setConfirmId] = useState('')
+  const { t } = useLang()
 
   const today = todayISO()
   const filtered = filterExpenses(garage.expenses, filters)
@@ -47,7 +49,7 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
       return
     }
     setError('')
-    setNotice(editingId ? 'تم تحديث المصروف.' : 'تمت إضافة المصروف.')
+    setNotice(editingId ? t('companion.expense.updated') : t('companion.expense.added'))
     resetForm()
   }
 
@@ -72,27 +74,24 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
       return
     }
     if (editingId === expenseId) resetForm()
-    setNotice('تم حذف المصروف.')
+    setNotice(t('companion.expense.deleted'))
   }
 
   return (
     <section className="garage-section" aria-labelledby="garage-expenses-title">
       <div className="garage-section-head">
         <h3 className="garage-subhead" id="garage-expenses-title">
-          متتبّع مصاريف الملكية
+          {t('companion.expense.title')}
         </h3>
-        <p className="garage-hint">
-          سجّل ما أنفقته فعلًا على الوقود والصيانة وقطع الغيار وغيرها. هذه أرقام مسجَّلة أدخلتها
-          أنت — وليست تقديرات حاسبة التشغيل.
-        </p>
+        <p className="garage-hint">{t('companion.expense.sub')}</p>
       </div>
 
       <form className="garage-form" onSubmit={submit} noValidate>
-        <h4 className="garage-form-title">{editingId ? 'تعديل مصروف' : 'إضافة مصروف'}</h4>
+        <h4 className="garage-form-title">{editingId ? t('companion.expense.editTitle') : t('companion.expense.newTitle')}</h4>
         <div className="garage-form-grid">
           <div className="garage-field">
             <label className="garage-label" htmlFor="expense-vehicle">
-              الموتوسيكل
+              {t('companion.vehicle.label')}
             </label>
             <select
               id="expense-vehicle"
@@ -109,7 +108,7 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
           </div>
           <div className="garage-field">
             <label className="garage-label" htmlFor="expense-date">
-              التاريخ
+              {t('companion.expense.date')}
             </label>
             <input
               id="expense-date"
@@ -122,7 +121,7 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
           </div>
           <div className="garage-field">
             <label className="garage-label" htmlFor="expense-category">
-              التصنيف
+              {t('companion.expense.category')}
             </label>
             <select
               id="expense-category"
@@ -139,7 +138,7 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
           </div>
           <div className="garage-field">
             <label className="garage-label" htmlFor="expense-amount">
-              المبلغ (ج.م)
+              {t('companion.expense.amountLabel', { currency: t('common.currency') })}
             </label>
             <input
               id="expense-amount"
@@ -148,13 +147,13 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
               inputMode="decimal"
               value={form.amount}
               onChange={setAmount}
-              placeholder="مثال: 250"
+              placeholder={t('companion.placeholderExample', { value: 250 })}
               required
             />
           </div>
           <div className="garage-field garage-field-wide">
             <label className="garage-label" htmlFor="expense-notes">
-              ملاحظات (اختياري)
+              {t('companion.form.notesOptional')}
             </label>
             <input
               id="expense-notes"
@@ -180,20 +179,20 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
 
         <div className="garage-actions">
           <button type="submit" className="garage-btn garage-btn-primary">
-            {editingId ? 'حفظ التعديل' : 'إضافة المصروف'}
+            {editingId ? t('companion.action.save') : t('companion.expense.add')}
           </button>
           {editingId && (
             <button type="button" className="garage-btn" onClick={resetForm}>
-              إلغاء التعديل
+              {t('companion.action.cancelEdit')}
             </button>
           )}
         </div>
       </form>
 
-      <div className="garage-filters" role="group" aria-label="فلترة المصاريف">
+      <div className="garage-filters" role="group" aria-label={t('companion.expense.filtersAria')}>
         <div className="garage-field">
           <label className="garage-label" htmlFor="expense-filter-vehicle">
-            الموتوسيكل
+            {t('companion.vehicle.label')}
           </label>
           <select
             id="expense-filter-vehicle"
@@ -201,7 +200,7 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
             value={filters.vehicleKey}
             onChange={setFilter('vehicleKey')}
           >
-            <option value="">كل الموتوسيكلات</option>
+            <option value="">{t('companion.expense.allVehicles')}</option>
             {garage.vehicles.map((vehicle) => (
               <option key={vehicle.vehicleKey} value={vehicle.vehicleKey}>
                 {vehicle.brand} — {vehicle.name}
@@ -211,7 +210,7 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
         </div>
         <div className="garage-field">
           <label className="garage-label" htmlFor="expense-filter-from">
-            من تاريخ
+            {t('companion.expense.fromDate')}
           </label>
           <input
             id="expense-filter-from"
@@ -223,7 +222,7 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
         </div>
         <div className="garage-field">
           <label className="garage-label" htmlFor="expense-filter-to">
-            إلى تاريخ
+            {t('companion.expense.toDate')}
           </label>
           <input
             id="expense-filter-to"
@@ -238,31 +237,31 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
           className="garage-btn"
           onClick={() => setFilters({ vehicleKey: '', fromDate: '', toDate: '' })}
         >
-          مسح الفلاتر
+          {t('companion.expense.clearFilters')}
         </button>
       </div>
 
       <div className="garage-stat-grid">
         <div className="garage-stat">
-          <span className="garage-stat-label">إجمالي المصاريف المفلترة</span>
-          <b>{formatAmount(summary.total)} ج.م</b>
-          <small>{summary.count} مصروف مسجَّل</small>
+          <span className="garage-stat-label">{t('companion.expense.totalFiltered')}</span>
+          <b>{formatAmount(summary.total)} {t('common.currency')}</b>
+          <small>{t('companion.expense.recordCount', { count: summary.count })}</small>
         </div>
         <div className="garage-stat">
-          <span className="garage-stat-label">هذا الشهر (من المفلتر)</span>
-          <b>{formatAmount(summary.currentMonth)} ج.م</b>
+          <span className="garage-stat-label">{t('companion.expense.thisMonthFiltered')}</span>
+          <b>{formatAmount(summary.currentMonth)} {t('common.currency')}</b>
           <small>{today.slice(0, 7).replace('-', '/')}</small>
         </div>
         <div className="garage-stat">
-          <span className="garage-stat-label">هذه السنة (من المفلتر)</span>
-          <b>{formatAmount(summary.currentYear)} ج.م</b>
+          <span className="garage-stat-label">{t('companion.expense.thisYearFiltered')}</span>
+          <b>{formatAmount(summary.currentYear)} {t('common.currency')}</b>
           <small>{today.slice(0, 4)}</small>
         </div>
       </div>
 
       {summary.byCategory.length > 0 && (
         <div className="garage-breakdown">
-          <h4 className="garage-form-title">التوزيع حسب التصنيف</h4>
+          <h4 className="garage-form-title">{t('companion.expense.byCategory')}</h4>
           <ul>
             {summary.byCategory.map((category) => {
               const percent = summary.total > 0 ? Math.round((category.total / summary.total) * 100) : 0
@@ -273,7 +272,7 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
                       {category.label} <small>({category.count})</small>
                     </span>
                     <b>
-                      {formatAmount(category.total)} ج.م — {percent}%
+                      {formatAmount(category.total)} {t('common.currency')} — {percent}%
                     </b>
                   </div>
                   <div className="garage-bar" aria-hidden="true">
@@ -289,23 +288,23 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
       {summary.monthly.length > 0 && (
         <div className="garage-totals-grid">
           <div>
-            <h4 className="garage-form-title">الإجمالي الشهري</h4>
+            <h4 className="garage-form-title">{t('companion.expense.monthlyTotal')}</h4>
             <ul className="garage-totals">
               {summary.monthly.map((group) => (
                 <li key={group.key}>
                   <span>{group.key.replace('-', '/')}</span>
-                  <b>{formatAmount(group.total)} ج.م</b>
+                  <b>{formatAmount(group.total)} {t('common.currency')}</b>
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h4 className="garage-form-title">الإجمالي السنوي</h4>
+            <h4 className="garage-form-title">{t('companion.expense.yearlyTotal')}</h4>
             <ul className="garage-totals">
               {summary.yearly.map((group) => (
                 <li key={group.key}>
                   <span>{group.key}</span>
-                  <b>{formatAmount(group.total)} ج.م</b>
+                  <b>{formatAmount(group.total)} {t('common.currency')}</b>
                 </li>
               ))}
             </ul>
@@ -315,8 +314,8 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
 
       {filtered.length === 0 ? (
         <div className="garage-empty">
-          <p className="garage-empty-title">لا توجد مصاريف مطابقة</p>
-          <p className="garage-empty-sub">أضف مصروفًا أو غيّر الموتوسيكل/نطاق التاريخ في الفلاتر.</p>
+          <p className="garage-empty-title">{t('companion.expense.emptyTitle')}</p>
+          <p className="garage-empty-sub">{t('companion.expense.emptySub')}</p>
         </div>
       ) : (
         <ul className="garage-list">
@@ -329,16 +328,16 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
                 <li className="garage-item" key={expense.id}>
                   <div className="garage-item-head">
                     <h4>{category ? category.label : expense.category}</h4>
-                    <b className="garage-amount">{formatAmount(expense.amount)} ج.م</b>
+                    <b className="garage-amount">{formatAmount(expense.amount)} {t('common.currency')}</b>
                   </div>
                   <ul className="garage-meta">
-                    <li>التاريخ: {formatDate(expense.date)}</li>
-                    <li>الموتوسيكل: {vehicleLabel(expense.vehicleKey)}</li>
+                    <li>{t('companion.meta.date', { date: formatDate(expense.date) })}</li>
+                    <li>{t('companion.meta.vehicle', { vehicle: vehicleLabel(expense.vehicleKey) })}</li>
                   </ul>
                   {expense.notes && <p className="garage-notes">{expense.notes}</p>}
                   <div className="garage-item-actions">
                     <button type="button" className="garage-btn garage-btn-small" onClick={() => startEdit(expense)}>
-                      تعديل
+                      {t('companion.action.edit')}
                     </button>
                     {confirmId === expense.id ? (
                       <>
@@ -347,10 +346,10 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
                           className="garage-btn garage-btn-small garage-btn-danger"
                           onClick={() => remove(expense.id)}
                         >
-                          تأكيد الحذف
+                          {t('companion.action.confirmDelete')}
                         </button>
                         <button type="button" className="garage-btn garage-btn-small" onClick={() => setConfirmId('')}>
-                          إلغاء
+                          {t('companion.action.cancel')}
                         </button>
                       </>
                     ) : (
@@ -359,7 +358,7 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
                         className="garage-btn garage-btn-small garage-btn-danger"
                         onClick={() => setConfirmId(expense.id)}
                       >
-                        حذف
+                        {t('companion.action.delete')}
                       </button>
                     )}
                   </div>
@@ -369,10 +368,7 @@ function ExpenseTracker({ garage, defaultVehicleKey }) {
         </ul>
       )}
 
-      <p className="garage-hint">
-        السجلات المعروضة أعلاه مبالغ مسجَّلة فعليًا. لا تُقارَن مباشرة بتقديرات حاسبة التشغيل،
-        لأن تلك الحاسبة تعتمد على مدخلات افتراضية وليست فواتير حقيقية.
-      </p>
+      <p className="garage-hint">{t('companion.expense.disclaimer')}</p>
     </section>
   )
 }

@@ -12,6 +12,7 @@ import {
   formatDate 
 } from '../data/garageStats'
 import './SmartOwnershipDashboard.css'
+import { useLang } from '../i18n/LanguageContext'
 
 /**
  * لوحة الملكية الذكية — نظرة شاملة على حالة الملكية باستخدام البيانات المحلية فقط.
@@ -27,27 +28,27 @@ import './SmartOwnershipDashboard.css'
 const DASHBOARD_CARDS = [
   { 
     id: 'summary', 
-    title: 'ملخص الملكية', 
+    titleKey: 'companion.dashboard.summary.title', 
     icon: '📊',
-    description: 'إحصائيات عامة عن مركباتك وتذكيراتك'
+    descriptionKey: 'companion.dashboard.summary.desc'
   },
   { 
     id: 'maintenance', 
-    title: 'نظرة على الصيانة', 
+    titleKey: 'companion.dashboard.maintenance.title', 
     icon: '🔧',
-    description: 'تذكيرات الصيانة الحالة والخدمات القادمة'
+    descriptionKey: 'companion.dashboard.maintenance.desc'
   },
   { 
     id: 'expenses', 
-    title: 'رؤية المصاريف', 
+    titleKey: 'companion.dashboard.expenses.title', 
     icon: '💰',
-    description: 'تحليل المصاريف التصنيفي والزمني'
+    descriptionKey: 'companion.dashboard.expenses.desc'
   },
   { 
     id: 'activity', 
-    title: 'نشاط الملكية', 
+    titleKey: 'companion.dashboard.activity.title', 
     icon: '📝',
-    description: 'آخر الخدمات والمصاريف والتذكيرات'
+    descriptionKey: 'companion.dashboard.activity.desc'
   }
 ]
 
@@ -84,6 +85,7 @@ function DashboardCard({
 }
 
 function OwnershipSummaryCard({ garage, vehicles, today }) {
+  const { t } = useLang()
   const totalVehicles = vehicles.length
   const activeReminders = garage.reminders.filter(r => r.vehicleKey)
   const servicesCount = garage.services.length
@@ -106,33 +108,34 @@ function OwnershipSummaryCard({ garage, vehicles, today }) {
     <div className="dashboard-summary-grid">
       <div className="dashboard-summary-item">
         <div className="dashboard-summary-number">{totalVehicles}</div>
-        <div className="dashboard-summary-label">مركبة</div>
+        <div className="dashboard-summary-label">{t('companion.dashboard.unit.vehicle')}</div>
       </div>
       <div className="dashboard-summary-item">
         <div className="dashboard-summary-number">{urgentReminders}</div>
-        <div className="dashboard-summary-label">تذكير مستعجل</div>
+        <div className="dashboard-summary-label">{t('companion.dashboard.unit.urgentReminder')}</div>
       </div>
       <div className="dashboard-summary-item">
         <div className="dashboard-summary-number">{servicesCount}</div>
-        <div className="dashboard-summary-label">خدمة مسجلة</div>
+        <div className="dashboard-summary-label">{t('companion.dashboard.unit.service')}</div>
       </div>
       <div className="dashboard-summary-item">
-        <div className="dashboard-summary-number">{formatAmount(totalServiceCost)}</div>
-        <div className="dashboard-summary-label">تكلفة الخدمات</div>
+        <div className="dashboard-summary-number">{formatAmount(totalServiceCost)} {t('common.currency')}</div>
+        <div className="dashboard-summary-label">{t('companion.dashboard.label.serviceCost')}</div>
       </div>
       <div className="dashboard-summary-item">
         <div className="dashboard-summary-number">{expensesCount}</div>
-        <div className="dashboard-summary-label">مصروف مسجل</div>
+        <div className="dashboard-summary-label">{t('companion.dashboard.unit.expense')}</div>
       </div>
       <div className="dashboard-summary-item">
-        <div className="dashboard-summary-number">{formatAmount(totalExpenses)}</div>
-        <div className="dashboard-summary-label">إجمالي المصاريف</div>
+        <div className="dashboard-summary-number">{formatAmount(totalExpenses)} {t('common.currency')}</div>
+        <div className="dashboard-summary-label">{t('companion.dashboard.label.totalExpenses')}</div>
       </div>
     </div>
   )
 }
 
 function MaintenanceOverviewCard({ garage, vehicles, today }) {
+  const { t } = useLang()
   const odometerByKey = {}
   for (const vehicle of vehicles) {
     odometerByKey[vehicle.vehicleKey] = vehicle.odometer
@@ -150,32 +153,32 @@ function MaintenanceOverviewCard({ garage, vehicles, today }) {
       <div className="dashboard-maintenance-stats">
         <div className="dashboard-maintenance-stat">
           <span className="dashboard-maintenance-stat-number">{reminderSummary.overdue}</span>
-          <span className="dashboard-maintenance-stat-label">متأخر</span>
+          <span className="dashboard-maintenance-stat-label">{t('companion.status.overdue')}</span>
         </div>
         <div className="dashboard-maintenance-stat">
           <span className="dashboard-maintenance-stat-number">{reminderSummary.due}</span>
-          <span className="dashboard-maintenance-stat-label">مستحق الآن</span>
+          <span className="dashboard-maintenance-stat-label">{t('companion.status.due')}</span>
         </div>
         <div className="dashboard-maintenance-stat">
           <span className="dashboard-maintenance-stat-number">{reminderSummary.soon}</span>
-          <span className="dashboard-maintenance-stat-label">قريب</span>
+          <span className="dashboard-maintenance-stat-label">{t('companion.status.soon')}</span>
         </div>
         <div className="dashboard-maintenance-stat">
           <span className="dashboard-maintenance-stat-number">{reminderSummary.upcoming}</span>
-          <span className="dashboard-maintenance-stat-label">قادم</span>
+          <span className="dashboard-maintenance-stat-label">{t('companion.status.upcoming')}</span>
         </div>
       </div>
       
       {topReminders.length > 0 && (
         <div className="dashboard-reminders-list">
-          <h4>أهم التذكيرات</h4>
+          <h4>{t('companion.dashboard.topReminders')}</h4>
           {topReminders.map(reminder => {
             const vehicle = vehicles.find(v => v.vehicleKey === reminder.vehicleKey)
             const status = reminder.statusLabel
             return (
               <div key={reminder.id} className="dashboard-reminder-item">
                 <div className="dashboard-reminder-vehicle">
-                  {vehicle ? `${vehicle.brand} — ${vehicle.name}` : 'مركبة غير معروفة'}
+                  {vehicle ? `${vehicle.brand} — ${vehicle.name}` : t('companion.dashboard.unknownVehicle')}
                 </div>
                 <div className="dashboard-reminder-task">{reminder.taskName}</div>
                 <div className={`dashboard-reminder-status ${status}`}>{status}</div>
@@ -189,34 +192,35 @@ function MaintenanceOverviewCard({ garage, vehicles, today }) {
 }
 
 function ExpenseInsightsCard({ garage, today }) {
+  const { t } = useLang()
   const allExpenses = summarizeExpenses(garage.expenses, { today })
   
   return (
     <div className="dashboard-expenses-content">
       <div className="dashboard-expenses-summary">
         <div className="dashboard-expenses-total">
-          <div className="dashboard-expenses-amount">{formatAmount(allExpenses.total)}</div>
-          <div className="dashboard-expenses-label">إجمالي المصاريف</div>
+          <div className="dashboard-expenses-amount">{formatAmount(allExpenses.total)} {t('common.currency')}</div>
+          <div className="dashboard-expenses-label">{t('companion.dashboard.label.totalExpenses')}</div>
         </div>
         <div className="dashboard-expenses-periods">
           <div className="dashboard-expenses-period">
-            <div className="dashboard-expenses-amount">{formatAmount(allExpenses.currentMonth)}</div>
-            <div className="dashboard-expenses-label">هذا الشهر</div>
+            <div className="dashboard-expenses-amount">{formatAmount(allExpenses.currentMonth)} {t('common.currency')}</div>
+            <div className="dashboard-expenses-label">{t('companion.dashboard.thisMonth')}</div>
           </div>
           <div className="dashboard-expenses-period">
-            <div className="dashboard-expenses-amount">{formatAmount(allExpenses.currentYear)}</div>
-            <div className="dashboard-expenses-label">هذا العام</div>
+            <div className="dashboard-expenses-amount">{formatAmount(allExpenses.currentYear)} {t('common.currency')}</div>
+            <div className="dashboard-expenses-label">{t('companion.dashboard.thisYear')}</div>
           </div>
         </div>
       </div>
       
       {allExpenses.byCategory.length > 0 && (
         <div className="dashboard-expenses-categories">
-          <h4>حسب التصنيف</h4>
+          <h4>{t('companion.dashboard.byCategory')}</h4>
           {allExpenses.byCategory.map(category => (
             <div key={category.id} className="dashboard-expense-category">
               <div className="dashboard-expense-category-label">{category.label}</div>
-              <div className="dashboard-expense-category-amount">{formatAmount(category.total)}</div>
+              <div className="dashboard-expense-category-amount">{formatAmount(category.total)} {t('common.currency')}</div>
               <div className="dashboard-expense-category-count">({category.count})</div>
             </div>
           ))}
@@ -227,6 +231,7 @@ function ExpenseInsightsCard({ garage, today }) {
 }
 
 function OwnershipActivityCard({ garage, vehicles }) {
+  const { t } = useLang()
   // الحصول على آخر 10 أحداث مرتبة زمنيًا
   const allActivities = []
   
@@ -266,7 +271,7 @@ function OwnershipActivityCard({ garage, vehicles }) {
       date: reminder.lastServiceDate,
       vehicleKey: reminder.vehicleKey,
       title: reminder.taskName,
-      description: `آخر خدمة: ${formatDate(reminder.lastServiceDate)}`,
+      description: t('companion.dashboard.lastServiceOn', { date: formatDate(reminder.lastServiceDate) }),
       icon: '⏰'
     })
   })
@@ -281,12 +286,12 @@ function OwnershipActivityCard({ garage, vehicles }) {
   
   return (
     <div className="dashboard-activities-content">
-      <h4>آخر الأنشطة</h4>
+      <h4>{t('companion.dashboard.recentActivity')}</h4>
       {recentActivities.length > 0 ? (
         <div className="dashboard-activities-list">
           {recentActivities.map(activity => {
             const vehicle = vehicles.find(v => v.vehicleKey === activity.vehicleKey)
-            const vehicleName = vehicle ? `${vehicle.brand} — ${vehicle.name}` : 'مركبة غير معروفة'
+            const vehicleName = vehicle ? `${vehicle.brand} — ${vehicle.name}` : t('companion.dashboard.unknownVehicle')
             
             return (
               <div key={activity.id} className="dashboard-activity-item">
@@ -300,14 +305,14 @@ function OwnershipActivityCard({ garage, vehicles }) {
                   <div className="dashboard-activity-date">{formatDate(activity.date)}</div>
                 </div>
                 {activity.amount && (
-                  <div className="dashboard-activity-amount">{formatAmount(activity.amount)}</div>
+                  <div className="dashboard-activity-amount">{formatAmount(activity.amount)} {t('common.currency')}</div>
                 )}
               </div>
             )
           })}
         </div>
       ) : (
-        <p className="dashboard-empty-activities">لا توجد أنشطة مسجلة بعد</p>
+        <p className="dashboard-empty-activities">{t('companion.dashboard.noActivity')}</p>
       )}
     </div>
   )
@@ -423,6 +428,7 @@ const STATUS_RANK = {
 function SmartOwnershipDashboard() {
   const [garage, setGarage] = useState(() => readGarage())
   const [expandedCards, setExpandedCards] = useState(new Set(['summary']))
+  const { t } = useLang()
   const today = todayISO()
 
   useEffect(() => {
@@ -446,19 +452,15 @@ function SmartOwnershipDashboard() {
     <section className="section dashboard" id="dashboard">
       <div className="container">
         <div className="section-head">
-          <p className="section-kicker">لوحة الملكية الذكية</p>
-          <h2 className="section-title">نظرة شاملة على ملكيتك</h2>
-          <p className="section-sub">
-            كل البيانات مأخوذة من سجلاتك المحلية — لا حسابات مخترعة، فقط نظرة واقعية على حالة ملكيتك.
-          </p>
+          <p className="section-kicker">{t('companion.dashboard.kicker')}</p>
+          <h2 className="section-title">{t('companion.dashboard.title')}</h2>
+          <p className="section-sub">{t('companion.dashboard.sub')}</p>
         </div>
 
         {vehicles.length === 0 ? (
           <div className="dashboard-empty">
-            <p className="dashboard-empty-title">ابدأ بإضافة موتوسيكل</p>
-            <p className="dashboard-empty-sub">
-              أضف موتوسيكلًا من الكتالوج لتفعيل لوحة الملكية الذكية وإحصائياتها.
-            </p>
+            <p className="dashboard-empty-title">{t('companion.empty.startTitle')}</p>
+            <p className="dashboard-empty-sub">{t('companion.empty.dashboardSub')}</p>
           </div>
         ) : (
           <div className="dashboard-grid">
@@ -466,9 +468,9 @@ function SmartOwnershipDashboard() {
               <DashboardCard
                 key={card.id}
                 id={card.id}
-                title={card.title}
+                title={t(card.titleKey)}
                 icon={card.icon}
-                description={card.description}
+                description={t(card.descriptionKey)}
                 isExpanded={expandedCards.has(card.id)}
                 onToggle={toggleCard}
               >

@@ -10,6 +10,7 @@
 .calc-controls {
   display: flex;
   flex-direction: column;
+  min-width: 0; /* يسمح للبطاقة بالانكماش داخل الشبكة رغم طول نص خيارات الـ select */
   gap: 1.25rem;
   padding: 1.5rem;
   background: linear-gradient(180deg, var(--panel), var(--bg-2));
@@ -52,7 +53,7 @@
 .calc-input {
   padding: 0.7rem 0.9rem;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem; /* 16px — يمنع تكبير iOS Safari تلقائيًا عند التركيز على الحقل */
   color: var(--text);
   background: var(--bg-2);
   border: 1px solid var(--line);

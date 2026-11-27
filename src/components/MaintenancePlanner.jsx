@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { addReminder, removeReminder, updateReminder } from '../data/garageStore'
 import { formatAmount, formatDate, sortReminders, summarizeReminders, todayISO } from '../data/garageStats'
+import { useLang } from '../i18n/LanguageContext'
 
 /**
  * مخطط الصيانة — تذكيرات من إعداد العميل فقط.
@@ -25,6 +26,7 @@ function MaintenancePlanner({ vehicle, garage }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [confirmId, setConfirmId] = useState('')
+  const { t } = useLang()
 
   const today = todayISO()
   const odometerByKey = { [vehicle.vehicleKey]: vehicle.odometer }
@@ -54,7 +56,7 @@ function MaintenancePlanner({ vehicle, garage }) {
       return
     }
     setError('')
-    setNotice(editingId ? 'تم تحديث التذكير.' : 'تمت إضافة التذكير.')
+    setNotice(editingId ? t('companion.reminder.updated') : t('companion.reminder.added'))
     resetForm()
   }
 
@@ -80,37 +82,33 @@ function MaintenancePlanner({ vehicle, garage }) {
       return
     }
     if (editingId === reminderId) resetForm()
-    setNotice('تم حذف التذكير.')
+    setNotice(t('companion.reminder.deleted'))
   }
 
   return (
     <section className="garage-section" aria-labelledby="garage-maintenance-title">
       <div className="garage-section-head">
         <h3 className="garage-subhead" id="garage-maintenance-title">
-          مخطط الصيانة
+          {t('companion.tabs.maintenance')}
         </h3>
-        <p className="garage-hint">
-          سجّل آخر صيانة وحدّد موعد التذكير التالي بتاريخ أو بقراءة عداد — كل التذكيرات من إعدادك.
-        </p>
+        <p className="garage-hint">{t('companion.reminder.sub')}</p>
       </div>
 
       <div className="garage-honesty" role="note">
         <p>
-          <span className="garage-badge garage-badge-mine">من إعدادك</span> كل التذكيرات أدناه
-          أنشأتها أنت، وليست فترات صيانة رسمية من المصنّع.
+          <span className="garage-badge garage-badge-mine">{t('companion.mine.badge')}</span> {t('companion.mine.explanation')}
         </p>
         <p>
-          <span className="garage-badge garage-badge-verified">توصية مصنّع موثّقة</span> غير متوفرة
-          في مصادر المشروع لهذا الموديل — راجع دليل المالك أو مركز خدمة معتمد لمعرفة الفترات الصحيحة.
+          <span className="garage-badge garage-badge-verified">{t('companion.mine.verifiedBadge')}</span> {t('companion.mine.noManufacturer')}
         </p>
       </div>
 
       <form className="garage-form" onSubmit={submit} noValidate>
-        <h4 className="garage-form-title">{editingId ? 'تعديل تذكير' : 'إضافة تذكير جديد'}</h4>
+        <h4 className="garage-form-title">{editingId ? t('companion.reminder.editTitle') : t('companion.reminder.newTitle')}</h4>
         <div className="garage-form-grid">
           <div className="garage-field garage-field-wide">
             <label className="garage-label" htmlFor="reminder-task">
-              اسم مهمة الصيانة
+              {t('companion.reminder.task')}
             </label>
             <input
               id="reminder-task"
@@ -118,14 +116,14 @@ function MaintenancePlanner({ vehicle, garage }) {
               type="text"
               value={form.taskName}
               onChange={setField('taskName')}
-              placeholder="مثال: تغيير زيت المحرك"
+              placeholder={t('companion.reminder.taskPlaceholder')}
               maxLength={120}
               required
             />
           </div>
           <div className="garage-field">
             <label className="garage-label" htmlFor="reminder-last-date">
-              تاريخ آخر صيانة
+              {t('companion.reminder.lastDate')}
             </label>
             <input
               id="reminder-last-date"
@@ -138,7 +136,7 @@ function MaintenancePlanner({ vehicle, garage }) {
           </div>
           <div className="garage-field">
             <label className="garage-label" htmlFor="reminder-last-odo">
-              عداد آخر صيانة (كم)
+              {t('companion.reminder.lastOdometer')}
             </label>
             <input
               id="reminder-last-odo"
@@ -147,13 +145,13 @@ function MaintenancePlanner({ vehicle, garage }) {
               inputMode="numeric"
               value={form.lastServiceOdometer}
               onChange={setNumberField('lastServiceOdometer')}
-              placeholder="مثال: 4000"
+              placeholder={t('companion.placeholderExample', { value: 4000 })}
               required
             />
           </div>
           <div className="garage-field">
             <label className="garage-label" htmlFor="reminder-next-date">
-              موعد التذكير التالي (تاريخ)
+              {t('companion.reminder.nextDate')}
             </label>
             <input
               id="reminder-next-date"
@@ -165,7 +163,7 @@ function MaintenancePlanner({ vehicle, garage }) {
           </div>
           <div className="garage-field">
             <label className="garage-label" htmlFor="reminder-next-odo">
-              موعد التذكير التالي (عداد كم)
+              {t('companion.reminder.nextOdometer')}
             </label>
             <input
               id="reminder-next-odo"
@@ -174,12 +172,12 @@ function MaintenancePlanner({ vehicle, garage }) {
               inputMode="numeric"
               value={form.nextDueOdometer}
               onChange={setNumberField('nextDueOdometer')}
-              placeholder="مثال: 5000"
+              placeholder={t('companion.placeholderExample', { value: 5000 })}
             />
           </div>
           <div className="garage-field garage-field-wide">
             <label className="garage-label" htmlFor="reminder-notes">
-              ملاحظات (اختياري)
+              {t('companion.form.notesOptional')}
             </label>
             <textarea
               id="reminder-notes"
@@ -192,7 +190,7 @@ function MaintenancePlanner({ vehicle, garage }) {
           </div>
         </div>
 
-        <p className="garage-hint">أضف تاريخًا أو قراءة عداد على الأقل لموعد التذكير التالي.</p>
+        <p className="garage-hint">{t('companion.reminder.hint')}</p>
         {error && (
           <p className="garage-error" role="alert">
             {error}
@@ -206,11 +204,11 @@ function MaintenancePlanner({ vehicle, garage }) {
 
         <div className="garage-actions">
           <button type="submit" className="garage-btn garage-btn-primary">
-            {editingId ? 'حفظ التعديل' : 'إضافة التذكير'}
+            {editingId ? t('companion.action.save') : t('companion.reminder.add')}
           </button>
           {editingId && (
             <button type="button" className="garage-btn" onClick={resetForm}>
-              إلغاء التعديل
+              {t('companion.action.cancelEdit')}
             </button>
           )}
         </div>
@@ -218,16 +216,21 @@ function MaintenancePlanner({ vehicle, garage }) {
 
       <p className="garage-summary-line" aria-live="polite">
         {reminders.length === 0
-          ? 'لا توجد تذكيرات لهذا الموتوسيكل بعد.'
-          : `${reminders.length} تذكير: ${summary.overdue} متأخر، ${summary.due} مستحق الآن، ${summary.soon} قريب، ${summary['need-odometer']} بحاجة لقراءة عداد، ${summary.upcoming} قادم.`}
+          ? t('companion.reminder.noneForVehicle')
+          : t('companion.reminder.summary', {
+              total: reminders.length,
+              overdue: summary.overdue,
+              due: summary.due,
+              soon: summary.soon,
+              needOdometer: summary['need-odometer'],
+              upcoming: summary.upcoming,
+            })}
       </p>
 
       {reminders.length === 0 ? (
         <div className="garage-empty">
-          <p className="garage-empty-title">لا توجد تذكيرات صيانة</p>
-          <p className="garage-empty-sub">
-            أضف أول تذكير من النموذج أعلاه. التذكير يبقى محفوظًا على هذا المتصفح فقط.
-          </p>
+          <p className="garage-empty-title">{t('companion.reminder.emptyTitle')}</p>
+          <p className="garage-empty-sub">{t('companion.reminder.emptySub')}</p>
         </div>
       ) : (
         <ul className="garage-list">
@@ -236,14 +239,14 @@ function MaintenancePlanner({ vehicle, garage }) {
               <div className="garage-item-head">
                 <h4>{reminder.taskName}</h4>
                 <span className={`garage-badge garage-badge-${reminder.status}`}>{reminder.statusLabel}</span>
-                <span className="garage-badge garage-badge-mine">من إعدادك</span>
+                <span className="garage-badge garage-badge-mine">{t('companion.mine.badge')}</span>
               </div>
               <ul className="garage-meta">
-                <li>آخر صيانة: {formatDate(reminder.lastServiceDate)}</li>
-                <li>عداد آخر صيانة: {formatAmount(reminder.lastServiceOdometer)} كم</li>
-                {reminder.nextDueDate && <li>موعد التذكير: {formatDate(reminder.nextDueDate)}</li>}
+                <li>{t('companion.reminder.lastServiceOn', { date: formatDate(reminder.lastServiceDate) })}</li>
+                <li>{t('companion.reminder.lastOdoOn', { amount: formatAmount(reminder.lastServiceOdometer) })}</li>
+                {reminder.nextDueDate && <li>{t('companion.reminder.dueOn', { date: formatDate(reminder.nextDueDate) })}</li>}
                 {reminder.nextDueOdometer !== null && (
-                  <li>عداد التذكير: {formatAmount(reminder.nextDueOdometer)} كم</li>
+                  <li>{t('companion.reminder.dueOdoOn', { amount: formatAmount(reminder.nextDueOdometer) })}</li>
                 )}
               </ul>
               {reminder.statusReasons.length > 0 && (
@@ -252,7 +255,7 @@ function MaintenancePlanner({ vehicle, garage }) {
               {reminder.notes && <p className="garage-notes">{reminder.notes}</p>}
               <div className="garage-item-actions">
                 <button type="button" className="garage-btn garage-btn-small" onClick={() => startEdit(reminder)}>
-                  تعديل
+                  {t('companion.action.edit')}
                 </button>
                 {confirmId === reminder.id ? (
                   <>
@@ -261,10 +264,10 @@ function MaintenancePlanner({ vehicle, garage }) {
                       className="garage-btn garage-btn-small garage-btn-danger"
                       onClick={() => remove(reminder.id)}
                     >
-                      تأكيد الحذف
+                      {t('companion.action.confirmDelete')}
                     </button>
                     <button type="button" className="garage-btn garage-btn-small" onClick={() => setConfirmId('')}>
-                      إلغاء
+                      {t('companion.action.cancel')}
                     </button>
                   </>
                 ) : (
@@ -273,7 +276,7 @@ function MaintenancePlanner({ vehicle, garage }) {
                     className="garage-btn garage-btn-small garage-btn-danger"
                     onClick={() => setConfirmId(reminder.id)}
                   >
-                    حذف
+                    {t('companion.action.delete')}
                   </button>
                 )}
               </div>

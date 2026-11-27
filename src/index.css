@@ -146,6 +146,21 @@ ul {
   outline-offset: 3px;
 }
 
+/* ===== اتجاه LTR: عكس الأسهم المصممة أصلاً لـ RTL وتصحيح توسيط رابط التخطي ===== */
+html[dir='ltr'] .skip-link {
+  translate: -50% 0;
+}
+
+html[dir='ltr'] .nav-row-chevron,
+html[dir='ltr'] .model-cta svg,
+html[dir='ltr'] .models-more-btn svg {
+  transform: scaleX(-1);
+}
+
+html[dir='ltr'] .models-more-btn:hover svg {
+  transform: scaleX(-1) translateX(-4px);
+}
+
 /* احترام تفضيل المستخدم لتقليل الحركة — دون كسر التنقل */
 @media (prefers-reduced-motion: reduce) {
   html {

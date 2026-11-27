@@ -47,7 +47,7 @@
 .rec-select {
   padding: 0.7rem 0.9rem;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem; /* 16px — يمنع تكبير iOS Safari عند التركيز */
   color: var(--text);
   background: var(--bg-2);
   border: 1px solid var(--line);

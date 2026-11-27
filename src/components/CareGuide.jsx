@@ -1,3 +1,4 @@
+import { useLang } from '../i18n/LanguageContext'
 import { CARE_GUIDE_DISCLAIMER, CARE_GUIDE_MANUAL_NOTE, CARE_GUIDE_SECTIONS } from '../data/careGuide'
 
 /**
@@ -6,10 +7,12 @@ import { CARE_GUIDE_DISCLAIMER, CARE_GUIDE_MANUAL_NOTE, CARE_GUIDE_SECTIONS } fr
  * إلى دليل المالك أو مركز خدمة معتمد عند الحاجة لتعليمات الموديل.
  */
 function CareGuide() {
+  const { t } = useLang()
+
   return (
     <section className="garage-guide" aria-labelledby="garage-guide-title">
       <h3 className="garage-subhead" id="garage-guide-title">
-        دليل العناية بالموتوسيكل
+        {t('companion.guide.title')}
       </h3>
       <p className="garage-callout">{CARE_GUIDE_DISCLAIMER}</p>
       <p className="garage-callout garage-callout-muted">{CARE_GUIDE_MANUAL_NOTE}</p>
@@ -28,10 +31,7 @@ function CareGuide() {
         ))}
       </div>
 
-      <p className="garage-guide-footer">
-        هذه إرشادات عامة لا تُغني عن الفحص المتخصص. عند الشك في الفرامل أو التوجيه أو أي جزء
-        ميكانيكي، توقف عن القيادة وراجع مركز خدمة معتمدًا.
-      </p>
+      <p className="garage-guide-footer">{t('companion.guide.footer')}</p>
     </section>
   )
 }

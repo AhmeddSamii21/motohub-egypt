@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLang } from '../i18n/LanguageContext'
 import { CATALOG } from '../data/catalog'
 import { GENERATED_BY_KEY } from '../data/modelDisplay'
 import { calculateInstallmentPlan } from '../data/installmentMath'
@@ -32,7 +33,32 @@ const onlyPercent = (value) => {
   return cleaned.slice(0, firstDot + 1) + cleaned.slice(firstDot + 1).replace(/\./g, '')
 }
 
+// نص التحقق يأتي من installmentMath.js (منطق صرف لم يُعد كتابته) — نُترجمه هنا عند العرض فقط.
+const CALC_ERROR_KEYS = {
+  'أدخل سعر الموتوسيكل بالجنيه المصري': 'calc.error.priceMissing',
+  'السعر يجب أن يكون أكبر من صفر': 'calc.error.pricePositive',
+  'أدخل مدة التقسيط بالأشهر': 'calc.error.monthsMissing',
+  'مدة التقسيط يجب أن تكون عددًا صحيحًا من الأشهر': 'calc.error.monthsInteger',
+  'مدة التقسيط يجب أن تكون بين 1 و120 شهرًا': 'calc.error.monthsRange',
+  'أدخل الدفعة الأولى بالجنيه أو اتركها فارغة': 'calc.error.downMissing',
+  'الدفعة الأولى لا تقبل قيمة سالبة': 'calc.error.downNegative',
+  'الدفعة الأولى لا تتجاوز سعر الموتوسيكل': 'calc.error.downExceeds',
+  'أدخل الرسوم الإضافية بالجنيه أو اتركها فارغة': 'calc.error.feesMissing',
+  'الرسوم الإضافية لا تقبل قيمة سالبة': 'calc.error.feesNegative',
+  'أدخل معدل الفائدة السنوي كنسبة مئوية أو اتركه فارغًا': 'calc.error.rateMissing',
+  'معدل الفائدة لا يقبل قيمة سالبة': 'calc.error.rateNegative',
+  'معدل الفائدة أكبر من المعقول — تأكد من النسبة المئوية': 'calc.error.rateTooHigh',
+  'القيم المُدخلة تُنتج أرقامًا أكبر من أن تُحسب — جرِّب قيمًا أصغر': 'common.overflowError',
+}
+
+const translateCalcError = (message, t) => {
+  const key = CALC_ERROR_KEYS[message]
+  if (!key) return message
+  return key === 'calc.error.monthsRange' ? t(key, { min: 1, max: 120 }) : t(key)
+}
+
 function InstallmentCalculator() {
+  const { t } = useLang()
   const [model, setModel] = useState('')
   const [price, setPrice] = useState('')
   const [downAmount, setDownAmount] = useState('')
@@ -87,20 +113,16 @@ function InstallmentCalculator() {
     <section className="section finance" id="installments">
       <div className="container">
         <div className="section-head">
-          <p className="section-kicker">حاسبة الأقساط</p>
-          <h2 className="section-title">خطّط أقساطك بأرقامك أنت</h2>
-          <p className="section-sub">
-            اختر موديلًا من الكتالوج، وحدّد الدفعة الأولى والمدة — وإن كنت تعرف معدل فائدة أو
-            رسومًا من جهة تمويل فأدخلها، وإلا فاتركها فارغة وسيحسب التقسيط بلا فائدة. الناتج
-            تخطيط استرشادي وليس عرض تمويل.
-          </p>
+          <p className="section-kicker">{t('nav.calculator')}</p>
+          <h2 className="section-title">{t('calc.title')}</h2>
+          <p className="section-sub">{t('calc.sub')}</p>
         </div>
 
         <div className="calc-panel">
           <div className="calc-controls">
             <div className="calc-field">
               <label className="calc-label" htmlFor="calc-model">
-                الموديل أو السعر
+                {t('calc.modelLabel')}
               </label>
               <select
                 id="calc-model"
@@ -108,12 +130,12 @@ function InstallmentCalculator() {
                 value={model}
                 onChange={(event) => onModelChange(event.target.value)}
               >
-                <option value="">اختر موديلًا من الكتالوج (اختياري)</option>
+                <option value="">{t('calc.modelOption')}</option>
                 {CATALOG.map((group) => (
                   <optgroup key={group.brand} label={group.brand}>
                     {group.models.map((item) => (
                       <option key={item.name} value={item.name}>
-                        {item.name} — {item.price} ج.م
+                        {item.name} — {item.price} {t('common.currency')}
                       </option>
                     ))}
                   </optgroup>
@@ -123,7 +145,8 @@ function InstallmentCalculator() {
 
             <div className="calc-field">
               <label className="calc-label" htmlFor="calc-price">
-                السعر (ج.م){model ? ' — تم تعبئته تلقائيًا' : ''}
+                {t('calc.priceLabel', { currency: t('common.currency') })}
+                {model ? t('calc.priceAutoFilled') : ''}
               </label>
               <input
                 id="calc-price"
@@ -131,20 +154,18 @@ function InstallmentCalculator() {
                 type="text"
                 inputMode="numeric"
                 dir="ltr"
-                placeholder={model ? '' : 'مثال: 55000'}
+                placeholder={model ? '' : t('calc.pricePlaceholder')}
                 value={price}
                 onChange={(event) => setPrice(onlyDigits(event.target.value))}
               />
               {needsReview && (
-                <p className="calc-down-value">
-                  ⚠ سعر مرجعي غير مُتحقَّق من مصدر الأسعار الحالي — استرشادي فقط
-                </p>
+                <p className="calc-down-value">{t('calc.needsReviewNote')}</p>
               )}
             </div>
 
             <div className="calc-field">
               <label className="calc-label" htmlFor="calc-down">
-                الدفعة الأولى (ج.م) — اختيارية، والافتراضي صفر
+                {t('calc.downLabel', { currency: t('common.currency') })}
               </label>
               <input
                 id="calc-down"
@@ -152,20 +173,24 @@ function InstallmentCalculator() {
                 type="text"
                 inputMode="numeric"
                 dir="ltr"
-                placeholder="مثال: 20000"
+                placeholder={t('calc.downPlaceholder')}
                 value={downAmount}
                 onChange={(event) => setDownAmount(onlyDigits(event.target.value))}
               />
               {isValid && downAmount !== '' && result.downPayment > 0 && (
                 <p className="calc-down-value">
-                  دفعة أولى {formatEGP(result.downPayment)} ج.م — المتبقي للتمويل {formatEGP(result.financed)} ج.م
+                  {t('calc.downValueLine', {
+                    amount: formatEGP(result.downPayment),
+                    financed: formatEGP(result.financed),
+                    currency: t('common.currency'),
+                  })}
                 </p>
               )}
             </div>
 
             <div className="calc-field">
               <label className="calc-label" htmlFor="calc-rate">
-                معدل الفائدة السنوي % — من جهة التمويل إن عرفته، فارغ = بلا فائدة
+                {t('calc.rateLabel')}
               </label>
               <input
                 id="calc-rate"
@@ -173,7 +198,7 @@ function InstallmentCalculator() {
                 type="text"
                 inputMode="decimal"
                 dir="ltr"
-                placeholder="مثال: 14.5"
+                placeholder={t('calc.ratePlaceholder')}
                 value={annualRate}
                 onChange={(event) => setAnnualRate(onlyPercent(event.target.value))}
               />
@@ -181,7 +206,7 @@ function InstallmentCalculator() {
 
             <div className="calc-field">
               <label className="calc-label" htmlFor="calc-fees">
-                رسوم إضافية معروفة (ج.م) — اختيارية
+                {t('calc.feesLabel', { currency: t('common.currency') })}
               </label>
               <input
                 id="calc-fees"
@@ -189,7 +214,7 @@ function InstallmentCalculator() {
                 type="text"
                 inputMode="numeric"
                 dir="ltr"
-                placeholder="مثال: 1500"
+                placeholder={t('calc.feesPlaceholder')}
                 value={fees}
                 onChange={(event) => setFees(onlyDigits(event.target.value))}
               />
@@ -197,7 +222,7 @@ function InstallmentCalculator() {
 
             <div className="calc-field">
               <span className="calc-label" id="calc-tenor-label">
-                مدة التقسيط بالأشهر
+                {t('calc.tenorLabel')}
               </span>
               <div className="calc-tenor-chips" role="group" aria-labelledby="calc-tenor-label">
                 {TENORS.map((value) => (
@@ -217,8 +242,8 @@ function InstallmentCalculator() {
                 type="text"
                 inputMode="numeric"
                 dir="ltr"
-                aria-label="مدة تقسيط مخصصة بالأشهر"
-                placeholder="أو أدخل عدد أشهر مخصصًا"
+                aria-label={t('calc.customMonthsLabel')}
+                placeholder={t('calc.customMonthsPlaceholder')}
                 value={customMonths}
                 onChange={(event) => setCustomMonths(onlyDigits(event.target.value))}
               />
@@ -230,57 +255,58 @@ function InstallmentCalculator() {
               <>
                 <div className="calc-result-grid">
                   <div className="calc-stat calc-stat-focus">
-                    <p className="calc-stat-label">القسط الشهري التقديري</p>
+                    <p className="calc-stat-label">{t('calc.monthlyLabel')}</p>
                     <p className="calc-stat-value" dir="ltr">
                       {formatEGP(result.monthly)}
                     </p>
-                    <p className="calc-stat-unit">ج.م / شهر × {result.months}</p>
+                    <p className="calc-stat-unit">
+                      {t('calc.monthlyUnit', { currency: t('common.currency'), months: result.months })}
+                    </p>
                   </div>
                   <div className="calc-stat">
-                    <p className="calc-stat-label">المبلغ المُموَّل</p>
+                    <p className="calc-stat-label">{t('calc.financedLabel')}</p>
                     <p className="calc-stat-value" dir="ltr">
                       {formatEGP(result.financed)}
                     </p>
-                    <p className="calc-stat-unit">ج.م</p>
+                    <p className="calc-stat-unit">{t('common.currency')}</p>
                   </div>
                   <div className="calc-stat">
-                    <p className="calc-stat-label">إجمالي الأقساط</p>
+                    <p className="calc-stat-label">{t('calc.totalInstallmentsLabel')}</p>
                     <p className="calc-stat-value" dir="ltr">
                       {formatEGP(result.totalInstallments)}
                     </p>
-                    <p className="calc-stat-unit">ج.م</p>
+                    <p className="calc-stat-unit">{t('common.currency')}</p>
                   </div>
                   <div className="calc-stat">
-                    <p className="calc-stat-label">إجمالي المدفوع التقديري</p>
+                    <p className="calc-stat-label">{t('calc.totalPaidLabel')}</p>
                     <p className="calc-stat-value" dir="ltr">
                       {formatEGP(result.totalPaid)}
                     </p>
-                    <p className="calc-stat-unit">ج.م (دفعة + أقساط{result.fees > 0 ? ' + رسوم' : ''})</p>
+                    <p className="calc-stat-unit">
+                      {t('calc.totalPaidUnit', {
+                        currency: t('common.currency'),
+                        feesPart: result.fees > 0 ? t('calc.feesPart') : '',
+                      })}
+                    </p>
                   </div>
                 </div>
 
                 {interestBearing && (
                   <p className="calc-cost-line">
-                    تكلفة التمويل التقديرية فوق السعر:{' '}
-                    <b dir="ltr">{formatEGP(result.financingCost)}</b> ج.م
-                    {result.fees > 0 && <> (تشمل رسومًا {formatEGP(result.fees)} ج.م أدخلتها أنت)</>}
+                    {t('calc.financingCostLine', {
+                      amount: formatEGP(result.financingCost),
+                      currency: t('common.currency'),
+                    })}
+                    {result.fees > 0 && (
+                      <>{t('calc.financingCostFees', { amount: formatEGP(result.fees), currency: t('common.currency') })}</>
+                    )}
                   </p>
                 )}
 
                 <p className="calc-note">
-                  {interestBearing ? (
-                    <>
-                      سيناريو بفائدة (مُدخل منك): فائدة متناقصة — القسط = المبلغ المُموَّل ×
-                      المعدل الشهري ÷ (1 − (1 + المعدل الشهري)<sup>−n</sup>)، والمعدل الشهري =
-                      النسبة السنوية ÷ 12. القسط مُقرَّب لأقرب جنيه.
-                    </>
-                  ) : (
-                    <>سيناريو بلا فائدة (فارغ المعدل): القسط = المبلغ المُموَّل ÷ عدد الأشهر — تقسيط بسيط بلا أي افتراض فائدة.</>
-                  )}{' '}
-                  {result.fees > 0 && <>الرسوم التي أدخلتها تُضاف للإجمالي وتظهر سطرًا مستقلًا — لا نفترض كيف تعالجها أي جهة. </>}
-                  هذه تقديرات تخطيط من أرقامك أنت — ليست عرضًا من معرض MotoHub ولا من أي جهة
-                  تمويل، ولا ضمانًا لقبول أي سيناريو. لموصل شروط تمويل حقيقية، اتفق مع المعرض
-                  مباشرة.
+                  {interestBearing ? t('calc.noteInterest') : t('calc.noteZero')}{' '}
+                  {result.fees > 0 && t('calc.noteFees')}
+                  {t('calc.noteTail')}
                 </p>
 
                 <div className="calc-actions">
@@ -289,20 +315,20 @@ function InstallmentCalculator() {
                     className="btn btn-primary calc-cta"
                     onClick={onCtaClick}
                   >
-                    احجز معاينة{model ? ' بتمويل' : ''}
+                    {model ? t('calc.ctaWithFinancing') : t('common.bookViewing')}
                   </a>
                 </div>
               </>
             ) : (
               <>
-                <p className="calc-cta-hint">{result.error}</p>
+                <p className="calc-cta-hint">{translateCalcError(result.error, t)}</p>
                 <div className="calc-actions">
                   <a
                     href="#book"
                     className="btn btn-primary calc-cta"
                     onClick={onCtaClick}
                   >
-                    احجز معاينة{model ? ' بتمويل' : ''}
+                    {model ? t('calc.ctaWithFinancing') : t('common.bookViewing')}
                   </a>
                 </div>
               </>
@@ -310,10 +336,7 @@ function InstallmentCalculator() {
           </div>
         </div>
 
-        <p className="calc-disclaimer">
-          كل الأرقام ناتج معادلة على مُدخلاتك (السعر من قوائم المعرض المنشورة، والفائدة والرسوم
-          والمدة منك) — لا ارتباط بأي عرض تمويل فعلي، ومصدر جهات التمويل غير مُهيأ بعد.
-        </p>
+        <p className="calc-disclaimer">{t('calc.disclaimer')}</p>
       </div>
     </section>
   )
