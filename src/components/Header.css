@@ -268,9 +268,9 @@
   /* قائمة الجوال: لوحة بارتفاع الشاشة أسفل الهيدر، مع تمرير رأسي */
   .site-nav {
     --nav-gutter: clamp(0.75rem, 4vw, 1.25rem);
-    position: fixed;
+    position: absolute;
     top: var(--header-h);
-    bottom: 0;
+    height: calc(100dvh - var(--header-h));
     inset-inline: 0;
     display: none;
     flex-direction: column;
