@@ -16,6 +16,12 @@ dist-ssr
 _backup_i18n/
 _backup_src/
 *.bak
+*.menufix*
+*.phase2*
+
+# Temporary test/screenshot artifacts (never published)
+test-screenshots/
+simple-dashboard-test.js
 
 # Environment variables
 .env

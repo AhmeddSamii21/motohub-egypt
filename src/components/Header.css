@@ -226,7 +226,7 @@
   min-width: 1.2rem;
 }
 
-/* نسخة القائمة المنسدلة: صف كامل أسفل الروابط، فوق زر الحجز المثبّت */
+/* نسخة القائمة المنسدلة مخفية دائمًا: زر اللغة في الهيدر هو المرئي الوحيد */
 .lang-toggle-menu {
   display: none;
   justify-content: flex-start;
@@ -253,16 +253,12 @@
 /* ===== جوال/تابلت — القائمة المنسدلة =====
  * حدّ 1530px: صف الروابط الأفقي كان يحتاج ~1452px، ومع زر اللغة الجديد في الهيدر
  * يزداد ~60px؛ أسفل هذا العرض تُستخدم القائمة المنسدلة نفسها المجرَّبة بدل إخفاء أي
- * رابط أو تمرير أفقي. زر اللغة داخل القائمة يظهر فقط في هذا النطاق.
+ * رابط أو تمرير أفقي. زر اللغة داخل القائمة يبقى مخفيًا لأن نظيره في الهيدر مرئي.
  */
 
 @media (max-width: 1530px) {
   .nav-toggle {
     display: flex;
-  }
-
-  .lang-toggle-menu {
-    display: inline-flex;
   }
 
   /* قائمة الجوال: لوحة بارتفاع الشاشة أسفل الهيدر، مع تمرير رأسي */
@@ -397,5 +393,77 @@
 @media (max-width: 1530px) and (prefers-reduced-motion: reduce) {
   .site-nav a.nav-row {
     transition: none;
+  }
+}
+
+/* ===== شاشات عريضة تستخدم قائمة الهامبرغر (700px–1530px) =====
+ * حاوية واحدة محوّطة بعرض 720px كحد أقصى؛ كل مجموعة عمودية بعرض الحاوية بالكامل،
+ * والصفوف شبكة من عمودين لتتسع العناصر الـ12 دون تمرير على ارتفاع 768px.
+ * التمرير على اللوحة نفسها فقط؛ لا تمرير داخلي في .site-nav-scroll.
+ */
+@media (min-width: 700px) and (max-width: 1530px) {
+  .site-nav {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .site-nav .site-nav-scroll {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 720px;
+    box-sizing: border-box;
+    margin-inline: auto;
+    padding: 1rem var(--nav-gutter) 0.75rem;
+    overflow: visible;
+  }
+
+  .site-nav .nav-group {
+    display: block;
+    width: 100%;
+  }
+
+  .site-nav .nav-group-title {
+    width: 100%;
+    text-align: start;
+  }
+
+  .site-nav .nav-group-list {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .site-nav a.nav-cta.nav-book-sticky {
+    align-self: center;
+    width: fit-content;
+    min-width: 9rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+}
+
+/* ===== جوال فقط (< 700px): عنوان كل مجموعة فوق صفوفها، ومسار تمرير واحد ===== */
+@media (max-width: 699px) {
+  .site-nav {
+    --nav-gutter: 1rem;
+    align-items: stretch;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .site-nav .site-nav-scroll {
+    flex: 0 0 auto;
+    min-height: auto;
+    width: 100%;
+    box-sizing: border-box;
+    padding-inline: 1rem;
+    overflow: visible;
+  }
+
+  .site-nav .nav-group {
+    display: block;
+    width: 100%;
   }
 }
